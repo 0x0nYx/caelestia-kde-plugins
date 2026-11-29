@@ -1,24 +1,45 @@
 pragma ComponentBehavior: Bound
 
+import QtCore
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.UPower
+import Caelestia.Config
 import qs.components
 import qs.components.controls
 import qs.services
 import "."
 
-// Popout listing every connected controller with the same data the desktop
-// widget shows, plus a few extras UPower exposes (energy, draw, health, sysfs).
+// Popout with the details of the device that was clicked, or of every device when
+// the bar is showing a single icon.
 ColumnLayout {
     id: root
-
-    readonly property var controllers: Devices.controllers
 
     // Cards need room for their longest detail row; the shell clamps the popout
     // to the screen.
     readonly property int minWidth: 340
+
+    Settings {
+        id: cfg
+
+        category: "Plugin_controller-battery-bar"
+
+        // The shell rebuilds the popout when a setting changes, so declaring the
+        // value here reads it fresh.
+        property bool showAllPeripherals: false
+    }
+
+    readonly property var listed: Devices.listed(cfg.showAllPeripherals)
+
+    // A path left over from a device that has since gone away shows the empty
+    // state rather than falling back to a different device.
+    readonly property var shown: {
+        if (Selection.selectedPath === "")
+            return root.listed;
+        const picked = Devices.byPath(root.listed, Selection.selectedPath);
+        return picked ? [picked] : [];
+    }
 
     width: Math.max(root.minWidth, cardLayout.implicitWidth)
     spacing: Tokens.spacing.medium
@@ -84,8 +105,8 @@ ColumnLayout {
     }
 
     StyledText {
-        visible: root.controllers.length === 0
-        text: qsTr("No controller connected")
+        visible: root.shown.length === 0
+        text: qsTr("No device with a battery connected")
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.medium
     }
@@ -98,7 +119,7 @@ ColumnLayout {
 
         Repeater {
             model: ScriptModel {
-                values: root.controllers
+                values: root.shown
             }
 
             StyledRect {
@@ -160,7 +181,7 @@ ColumnLayout {
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: root.stateFor(card.modelData)
+                                text: Devices.kindLabel(card.modelData) + " · " + root.stateFor(card.modelData)
                                 color: card.levelColour
                                 font: Tokens.font.body.small
                                 elide: Text.ElideRight
@@ -168,7 +189,7 @@ ColumnLayout {
                         }
 
                         MaterialIcon {
-                            text: card.pluggedIn ? "battery_charging_full" : "sports_esports"
+                            text: card.pluggedIn ? "battery_charging_full" : Devices.iconFor(card.modelData)
                             color: card.levelColour
                             fontStyle: Tokens.font.icon.medium
                         }
