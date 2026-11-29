@@ -2,10 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.UPower
-import Caelestia.Config
 import qs.components
 import qs.components.controls
 import qs.services
@@ -16,26 +14,28 @@ import "."
 ColumnLayout {
     id: root
 
-    // Same thresholds the bar widget uses.
-    readonly property real warnLevel: 0.3
-    readonly property real lowLevel: 0.1
+    readonly property var controllers: Devices.controllers
 
-    readonly property var controllers: devices.controllers
+    // Cards need room for their longest detail row; the shell clamps the popout
+    // to the screen.
+    readonly property int minWidth: 340
 
-    width: Math.max(340, cardLayout.implicitWidth)
+    width: Math.max(root.minWidth, cardLayout.implicitWidth)
     spacing: Tokens.spacing.medium
 
+    // UPower reports 0 for values it cannot provide and a negative rate while
+    // discharging, so "different from zero" is what tells a real reading apart.
     function has(d: var, key: string): bool {
         const v = d ? d[key] : undefined;
-        return typeof v === "number" && isFinite(v) && v > 0;
+        return typeof v === "number" && isFinite(v) && v !== 0;
     }
 
     function watt(v: double): string {
-        return (Math.round(v * 10) / 10) + " W";
+        return qsTr("%1 W").arg(Math.round(v * 10) / 10);
     }
 
     function wattHour(v: double): string {
-        return (Math.round(v * 10) / 10) + " Wh";
+        return qsTr("%1 Wh").arg(Math.round(v * 10) / 10);
     }
 
     function duration(seconds: double): string {
@@ -50,20 +50,13 @@ ColumnLayout {
     }
 
     function stateFor(d: var): string {
-        if (devices.chargingFor(d))
+        if (Devices.chargingFor(d))
             return qsTr("Charging");
         if (d.state === UPowerDeviceState.FullyCharged)
             return qsTr("Fully charged");
         if (d.state === UPowerDeviceState.Discharging)
             return qsTr("Discharging");
         return qsTr("Unknown");
-    }
-
-    function colourFor(d: var): color {
-        if (devices.pluggedInFor(d))
-            return "#4ade80";
-        const level = d.percentage ?? 0;
-        return level > root.warnLevel ? "#4ade80" : level > root.lowLevel ? "#fbbf24" : "#ef4444";
     }
 
     component DetailRow: RowLayout {
@@ -81,21 +74,13 @@ ColumnLayout {
             font: Tokens.font.body.small
         }
 
-        Item {
-            Layout.fillWidth: true
-        }
-
         StyledText {
+            Layout.fillWidth: true
             text: row.value
             font: Tokens.font.body.small
             horizontalAlignment: Text.AlignRight
             elide: Text.ElideMiddle
-            Layout.maximumWidth: root.width * 0.55
         }
-    }
-
-    Devices {
-        id: devices
     }
 
     StyledText {
@@ -122,7 +107,8 @@ ColumnLayout {
                 required property var modelData
 
                 readonly property real level: modelData.percentage ?? 0
-                readonly property color levelColour: root.colourFor(card.modelData)
+                readonly property bool pluggedIn: Devices.pluggedInFor(card.modelData)
+                readonly property color levelColour: Devices.levelColour(card.level, card.pluggedIn)
                 readonly property string mac: root.macFor(card.modelData)
 
                 Layout.fillWidth: true
@@ -157,7 +143,7 @@ ColumnLayout {
                                 anchors.centerIn: parent
                                 text: Math.round(card.level * 100)
                                 color: card.levelColour
-                                font: Tokens.font.label.builders.medium.size(13).build()
+                                font: Tokens.font.label.medium
                             }
                         }
 
@@ -167,7 +153,7 @@ ColumnLayout {
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: devices.labelFor(card.modelData)
+                                text: Devices.labelFor(card.modelData)
                                 font: Tokens.font.title.small
                                 elide: Text.ElideRight
                             }
@@ -182,14 +168,14 @@ ColumnLayout {
                         }
 
                         MaterialIcon {
-                            text: devices.pluggedInFor(card.modelData) ? "battery_charging_full" : "sports_esports"
+                            text: card.pluggedIn ? "battery_charging_full" : "sports_esports"
                             color: card.levelColour
                             fontStyle: Tokens.font.icon.medium
                         }
                     }
 
                     DetailRow {
-                        visible: root.has(card.modelData, "energy") && root.has(card.modelData, "energyCapacity")
+                        visible: root.has(card.modelData, "energyCapacity")
                         label: qsTr("Energy")
                         value: root.wattHour(card.modelData.energy ?? 0) + " / " + root.wattHour(card.modelData.energyCapacity ?? 0)
                     }
@@ -197,17 +183,17 @@ ColumnLayout {
                     DetailRow {
                         visible: root.has(card.modelData, "changeRate")
                         label: qsTr("Power draw")
-                        value: root.watt(card.modelData.changeRate ?? 0)
+                        value: root.watt(Math.abs(card.modelData.changeRate ?? 0))
                     }
 
                     DetailRow {
-                        visible: devices.chargingFor(card.modelData) && root.has(card.modelData, "timeToFull")
+                        visible: Devices.chargingFor(card.modelData) && root.has(card.modelData, "timeToFull")
                         label: qsTr("Until full")
                         value: root.duration(card.modelData.timeToFull ?? 0)
                     }
 
                     DetailRow {
-                        visible: !devices.pluggedInFor(card.modelData) && root.has(card.modelData, "timeToEmpty")
+                        visible: !card.pluggedIn && root.has(card.modelData, "timeToEmpty")
                         label: qsTr("Remaining")
                         value: root.duration(card.modelData.timeToEmpty ?? 0)
                     }
@@ -215,7 +201,7 @@ ColumnLayout {
                     DetailRow {
                         visible: card.modelData.healthSupported === true && root.has(card.modelData, "healthPercentage")
                         label: qsTr("Health")
-                        value: Math.round(card.modelData.healthPercentage ?? 0) + "%"
+                        value: qsTr("%1%").arg(Math.round(card.modelData.healthPercentage ?? 0))
                     }
 
                     DetailRow {

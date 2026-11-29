@@ -1,53 +1,40 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Shapes
-import Quickshell.Services.UPower
-import Caelestia.Config
 import qs.components
 import qs.components.controls
 import qs.services
 import "."
 
 // Bar widget: a ring that empties as the controller battery drains, with the
-// level inside. Green above 30%, amber down to 10%, red below. Clicking opens
-// a popout with the details of every connected controller.
+// level inside. Clicking opens a popout with the details of every connected
+// controller.
 StyledRect {
     id: root
 
     property var bar: null
-    property var screen: null
     property var popouts: null
 
-    // Same thresholds the desktop widget uses, plus the green band the bar
-    // wants for "plenty of battery left".
-    readonly property real warnLevel: 0.3
-    readonly property real lowLevel: 0.1
+    readonly property string widgetId: "controllerBatteryBar"
 
     readonly property bool horizontal: bar ? bar.isHorizontal !== false : true
-    readonly property int thickness: bar && (bar.thickness || bar.barThickness) ? Math.round(bar.thickness || bar.barThickness) : Tokens.sizes.bar.innerWidth
-    // Sized against the bar's other icons (about 0.42 of the thickness) instead
-    // of using the whole bar height, which made it look oversized next to them.
+    readonly property int thickness: bar ? bar.thickness : Tokens.sizes.bar.innerWidth
+    // Matches the bar's other icons instead of filling the whole thickness,
+    // which made the ring look oversized next to them.
     readonly property real ringSize: Math.max(16, Math.round(root.thickness * 0.55))
     readonly property real ringThickness: Math.max(1.5, root.ringSize / 11)
-    readonly property int digits: String(Math.round(root.level * 100)).length
-    // The number has to fit inside the ring, so it shrinks with the digit count
-    // ("100" is three characters) instead of using a fixed size that overflows.
-    readonly property real ringFontSize: Math.max(5, Math.min(Math.round(root.ringSize * 0.40), Math.floor((root.ringSize - root.ringThickness * 2 - 2) / (root.digits * 0.75))))
-    readonly property var controllers: devices.controllers
-    readonly property var worst: controllers.length > 0 ? controllers.reduce((a, b) => (b.percentage ?? 0) < (a.percentage ?? 0) ? b : a) : null
-    readonly property real level: worst ? (worst.percentage ?? 0) : 1
-    readonly property bool pluggedIn: controllers.some(d => devices.pluggedInFor(d))
-    readonly property color levelColour: root.pluggedIn ? "#4ade80" : root.level > root.warnLevel ? "#4ade80" : root.level > root.lowLevel ? "#fbbf24" : "#ef4444"
-    readonly property bool popoutOpen: popouts ? (popouts.currentName === "controllerBatteryBar" && popouts.hasCurrent === true) : false
+
+    readonly property var controllers: Devices.controllers
+    readonly property real level: Devices.worstLevel
+    readonly property color levelColour: Devices.levelColour(root.level, Devices.allPluggedIn)
+    readonly property bool popoutOpen: popouts ? (popouts.currentName === root.widgetId && popouts.hasCurrent === true) : false
 
     // Eased copy of the level so the ring glides between readings.
     property real shownLevel: level
 
     function centerAlongBar(): real {
         const p = root.mapToItem(null, root.width / 2, root.height / 2);
-        const vertical = Config.bar.position === "left" || Config.bar.position === "right";
-        return vertical ? p.y : p.x;
+        return root.horizontal ? p.x : p.y;
     }
 
     function setPopout(open: bool): void {
@@ -55,29 +42,43 @@ StyledRect {
             return;
         if (open)
             popouts.currentCenter = root.centerAlongBar();
-        popouts.currentName = open ? "controllerBatteryBar" : "";
+        popouts.currentName = open ? root.widgetId : "";
         popouts.hasCurrent = open;
+        // A panel the user opened is theirs to dismiss, so hovering the bar
+        // must not close it.
+        popouts.staysOpen = open;
+    }
+
+    // Without this the bar's hover routing closes the popout on the next
+    // pointer move, because the panel has no owner it recognises.
+    function handleHover(_pos, _isHorizontal, shellPopouts): void {
+        const target = shellPopouts ?? root.popouts;
+        if (!target || target.currentName !== root.widgetId || target.hasCurrent !== true)
+            return;
+        target.currentCenter = root.centerAlongBar();
     }
 
     // Controllers are off most of the time, so the widget only takes a slot
     // while one is actually connected.
-    visible: controllers.length > 0
-    // A hidden widget must ask for no room: the bar takes the loader's implicit size,
-    // so keeping the ring size would leave an empty slot in the tray.
+    visible: root.controllers.length > 0
+    // A hidden widget must ask for no room: the bar takes the loader's implicit
+    // size, so keeping the ring size would leave an empty slot in the tray.
     implicitWidth: root.visible ? (root.horizontal ? (root.ringSize + Tokens.padding.small) : root.thickness) : 0
     implicitHeight: root.visible ? (root.horizontal ? root.thickness : (root.ringSize + Tokens.padding.small)) : 0
     radius: Tokens.rounding.full
-    color: Qt.alpha(Colours.tPalette.m3surfaceContainer, 0)
+
+    // The popout must not outlive the last controller: its widget is the anchor
+    // and it has just collapsed to nothing.
+    onVisibleChanged: {
+        if (!root.visible && root.popoutOpen)
+            root.setPopout(false);
+    }
 
     Behavior on shownLevel {
         NumberAnimation {
             duration: 400
             easing.type: Easing.OutCubic
         }
-    }
-
-    Devices {
-        id: devices
     }
 
     StateLayer {
@@ -88,8 +89,6 @@ StyledRect {
 
     CircularProgress {
         anchors.centerIn: parent
-        width: root.ringSize
-        height: root.ringSize
         implicitSize: root.ringSize
         strokeWidth: Math.max(2, Math.round(root.ringThickness))
         padding: 0
@@ -100,14 +99,16 @@ StyledRect {
     }
 
     StyledText {
-        id: label
-
         anchors.centerIn: parent
-        width: root.ringSize - root.ringThickness * 2 - 2
+        width: root.ringSize - root.ringThickness - 2
+        height: root.ringSize
         horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
         text: Math.round(root.level * 100)
         color: root.levelColour
-        font.pixelSize: root.ringFontSize
+        font.pixelSize: Math.round(root.ringSize * 0.45)
         font.weight: Font.DemiBold
+        fontSizeMode: Text.Fit
+        minimumPixelSize: 6
     }
 }

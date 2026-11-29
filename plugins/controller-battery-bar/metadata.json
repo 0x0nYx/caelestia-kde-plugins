@@ -5,7 +5,6 @@
   "version": "1.0.0",
   "license": "MIT",
   "type": "quickshell",
-  "restart": true,
   "icon": "sports_esports",
   "keywords": [
     "controller",
@@ -22,6 +21,14 @@
   "shell-compat": {
     "min": "2.6.3"
   },
+  "settings": [
+    {
+      "id": "showAllPeripherals",
+      "label": "Also list mice, keyboards and headsets",
+      "type": "toggle",
+      "default": false
+    }
+  ],
   "barWidgets": [
     {
       "id": "controllerBatteryBar",

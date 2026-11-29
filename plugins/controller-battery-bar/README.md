@@ -1,8 +1,8 @@
 # Controller Battery Bar
 
-A plugin for [caelestia-kde](https://github.com/ladybug-me/caelestia-kde) that
-shows the battery level of connected game controllers (PS5, Steam, any gamepad
-the kernel exposes) as a small ring in the bar.
+A plugin for [caelestia-kde](https://github.com/caelestia-kde/caelestia) that
+shows the battery level of connected game controllers (PS5, Steam and the
+gamepads the kernel reports as gaming input) as a small ring in the bar.
 
 The ring empties as the battery drains, the percentage sits in the middle, and
 the colour tells you at a glance how much is left:
@@ -32,3 +32,9 @@ Battery data comes from UPower, which reads it from the kernel, so a controller
 only shows up while the kernel exposes a battery for it. A wireless Steam
 controller can disappear from the list while the Steam client is running,
 because Steam takes the device over.
+
+A device counts as a controller when UPower reports it as gaming input or when
+its sysfs path or model matches `steam`, `ps-controller`/`dualsense`/
+`dualshock`, or `controller`/`gamepad`/`joystick`. Turn on **Also list mice,
+keyboards and headsets** in the plugin's settings to list every peripheral with
+a battery instead.
