@@ -1,7 +1,7 @@
 {
   "format": "caelestia-plugin-index",
   "version": 1,
-  "generated": "2026-11-29T16:12:32Z",
+  "generated": "2026-11-29T17:06:12Z",
   "plugins": [
     {
       "id": "caelestia-assistant",
@@ -233,7 +233,7 @@
         "detail.jpg",
         "panel.jpg"
       ],
-      "version": "1.0.0",
+      "version": "1.0.1",
       "type": "quickshell",
       "ui": "main.qml",
       "author": {
