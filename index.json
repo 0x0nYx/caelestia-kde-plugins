@@ -1,7 +1,7 @@
 {
   "format": "caelestia-plugin-index",
   "version": 1,
-  "generated": "2026-11-29T17:06:12Z",
+  "generated": "2026-11-29T17:06:52Z",
   "plugins": [
     {
       "id": "caelestia-assistant",
@@ -112,7 +112,7 @@
       "name": "Game mode indicator",
       "description": "Shows a green gamepad in the bar while game mode is running. Detects both Caelestia's game mode and Feral GameMode (gamemoded) sessions, and announces the gamemoded ones with the shell's own toast.",
       "icon": "gamepad",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "type": "quickshell",
       "author": {
         "name": "Amnesia1000",
