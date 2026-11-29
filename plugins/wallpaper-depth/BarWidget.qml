@@ -9,6 +9,7 @@ import "."
 Item {
     id: root
 
+    property var bar: null
     property var screen
     property var popouts
 
@@ -36,8 +37,14 @@ Item {
         };
     }
 
-    implicitWidth: 32
-    implicitHeight: 32
+    // The bar sizes its icons from its thickness and draws them at 1.2x the
+    // resting icon size, so take the same slot and the same ratio instead of
+    // guessing a pixel size. Thickness already carries the bar's scale.
+    readonly property int thickness: root.bar ? root.bar.thickness : Tokens.sizes.bar.innerWidth
+    readonly property real iconScale: 1.2 * root.thickness / Tokens.sizes.bar.innerWidth
+
+    implicitWidth: root.thickness
+    implicitHeight: root.thickness
 
     function centerAlongBar(): real {
         const p = root.mapToItem(null, root.width / 2, root.height / 2);
@@ -77,30 +84,19 @@ Item {
         target: DepthStore
     }
 
-    StyledRect {
-        anchors.fill: parent
+    StateLayer {
+        radius: Tokens.rounding.full
         color: Colours.palette.m3onSurface
-        opacity: root.active ? 0.14 : (mouse.containsMouse ? 0.08 : 0)
-        radius: Tokens.rounding.extraLarge
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Wallpaper depth")
 
-        Behavior on opacity {
-            NumberAnimation {
-                duration: 120
-            }
-        }
+        onClicked: root.setOpen(!root.active)
     }
+
     MaterialIcon {
         anchors.centerIn: parent
         color: root.kind.color
-        fontStyle: Tokens.font.icon.builders.small.size(20).build()
+        fontScale: root.iconScale
         text: root.kind.glyph
-    }
-    MouseArea {
-        id: mouse
-
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        hoverEnabled: true
-        onClicked: root.setOpen(!root.active)
     }
 }

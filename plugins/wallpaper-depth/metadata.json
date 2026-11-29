@@ -8,7 +8,7 @@
     "detail.jpg",
     "panel.jpg"
   ],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "quickshell",
   "ui": "main.qml",
   "author": {
