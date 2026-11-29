@@ -10,6 +10,10 @@ Item {
     property var bar: null
 
     readonly property int thickness: bar ? bar.thickness : Tokens.sizes.bar.innerWidth
+    // The bar draws its icons at 1.2x the resting icon size and scales them with
+    // its thickness, so take the same ratio: the gamepad then lines up with the
+    // status icons beside it instead of drawing at the un-scaled default.
+    readonly property real iconScale: 1.2 * root.thickness / Tokens.sizes.bar.innerWidth
     // Game mode's green, darkened on a light bar so it stays legible.
     readonly property color onColour: Colours.light ? "#16a34a" : "#4ade80"
 
@@ -24,5 +28,6 @@ Item {
 
         text: "gamepad"
         color: root.onColour
+        fontScale: root.iconScale
     }
 }
