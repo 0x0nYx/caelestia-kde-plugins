@@ -1,1 +1,2 @@
-singleton Proto 1.0 Proto.qml
+singleton Devices 1.0 Devices.qml
+singleton Selection 1.0 Selection.qml

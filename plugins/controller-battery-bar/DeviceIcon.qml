@@ -7,67 +7,59 @@ import qs.components.controls
 import qs.services
 import "."
 
-// One device's icon: the glyph says what the device is and the colour says how much
-// battery is left, but only the part that is left is painted. A half-full ring of colour
-// reads as "half a battery" at a glance, which a solid icon (green/amber/red) does not:
-// with a solid icon an almost empty device and a full one look the same size.
+// One device's icon: the glyph says what the device is and the painted part says
+// how much battery is left. A half-drawn controller reads as half a battery at a
+// glance, which a solid green/amber/red icon does not.
 Item {
     id: root
 
     required property var device
-    property int size: Tokens.font.icon.medium.pointSize
-    property bool interactive: true
+    required property font glyphFont
 
     signal clicked
 
-    readonly property Devices devices: Devices {}
-
-    readonly property real level: Math.max(0, Math.min(1, root.device ? (root.device.percentage ?? 0) : 0))
-    // A charging device is not "partly charged": it is on the cable, so the whole
-    // glyph is drawn in the charging colour.
-    readonly property bool plugged: root.device ? devices.pluggedInFor(root.device) : false
-    // The glyph does not fill its box: the ink starts above the bottom and ends below the
-    // top, so a literal percentage leaves the lowest levels invisible. Mapping the level
-    // into the part of the box the ink can reach keeps "a bit left" readable.
+    readonly property real level: root.device ? Math.max(0, Math.min(1, root.device.percentage ?? 0)) : 0
+    // A device on a cable is not "partly charged": the whole glyph is drawn.
+    readonly property bool plugged: root.device ? Devices.pluggedInFor(root.device) : false
+    // The glyph's ink does not reach the top and bottom of its box, so a literal
+    // percentage would leave the lowest levels invisible. Mapping the level into
+    // the part of the box the ink reaches keeps "a bit left" readable.
     readonly property real fill: root.plugged ? 1 : Math.min(1, 0.18 + 0.82 * root.level)
-    readonly property color levelColour: root.plugged ? "#4ade80" : root.level > 0.3 ? "#4ade80" : root.level > 0.1 ? "#fbbf24" : "#ef4444"
+    readonly property color levelColour: Devices.levelColour(root.level, root.plugged)
     readonly property color emptyColour: Qt.alpha(Colours.palette.m3onSurface, 0.25)
-    readonly property string glyph: devices.iconFor(root.device)
-    readonly property string description: root.device ? (devices.labelFor(root.device) + " · " + devices.percentFor(root.device) + "%") : ""
+    readonly property string glyph: Devices.iconFor(root.device)
+    readonly property string description: root.device ? qsTr("%1 · %2%").arg(Devices.labelFor(root.device)).arg(Devices.percentFor(root.device)) : ""
+    // The tooltip watches `hovered` on its target, so it has to exist and notify.
+    readonly property bool hovered: layer.containsMouse
 
-    implicitWidth: root.size
-    implicitHeight: root.size
-    // Explicit size, not only implicit: the glyph overflows a zero-sized item, and then
-    // hover and clicks only land on the small area the item really occupies.
-    width: root.size
-    height: root.size
+    implicitWidth: ink.implicitWidth
+    implicitHeight: ink.implicitHeight
+    // Explicit, not only implicit: the fill window clips against the item, and an
+    // unsized item would leave the hover and the click almost nothing to land on.
+    width: root.implicitWidth
+    height: root.implicitHeight
 
-    // Hover is drawn here, not by the bar's StateLayer: the hover handler below takes the
-    // pointer, so a layer behind the icon would lose the highlight exactly where the
-    // pointer sits.
-    Rectangle {
-        anchors.centerIn: parent
-        width: Math.round(root.size * 1.4)
-        height: width
-        radius: width / 2
-        color: Qt.alpha(Colours.palette.m3onSurface, hover.hovered ? 0.12 : 0)
+    StateLayer {
+        id: layer
 
-        Behavior on color {
-            ColorAnimation {
-                duration: 120
-            }
-        }
+        radius: Tokens.rounding.full
+        color: Colours.palette.m3onSurface
+        Accessible.role: Accessible.Button
+        Accessible.name: root.description
+
+        onClicked: root.clicked()
     }
 
-    // The whole glyph in the empty colour, then the same glyph clipped to the bottom
-    // part: the fill rises from the bottom like a battery gauge.
+    // The whole glyph in the empty colour, then the same glyph clipped to the
+    // bottom part: the fill rises from the bottom like a battery gauge.
     MaterialIcon {
-        anchors.fill: parent
+        id: ink
+
+        anchors.centerIn: parent
+
         text: root.glyph
         color: root.emptyColour
-        fontStyle: Tokens.font.icon.builders.medium.size(root.size).build()
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
+        fontStyle: root.glyphFont
     }
 
     Item {
@@ -79,39 +71,23 @@ Item {
         height: parent.height * root.fill
         clip: true
 
-        // Full size, pinned to the bottom: the window only cuts it, it never shrinks it,
-        // so the visible part lines up with the unfilled glyph behind it.
+        // Full size, pinned to the bottom: the window only cuts it, it never
+        // shrinks it, so the visible part lines up with the glyph behind it.
         MaterialIcon {
             anchors.bottom: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
-            width: root.size
-            height: root.size
+
             text: root.glyph
             color: root.levelColour
-            fontStyle: Tokens.font.icon.builders.medium.size(root.size).build()
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
+            fontStyle: root.glyphFont
         }
-    }
-
-    TapHandler {
-        enabled: root.interactive
-        onTapped: root.clicked()
-    }
-
-    // The Tooltip watches `hovered` on its target and starts its own delay from there, so
-    // the property has to exist and notify: without it the tooltip never gets a signal.
-    readonly property bool hovered: hover.hovered
-
-    HoverHandler {
-        id: hover
     }
 
     Loader {
         asynchronous: true
-        // Kept alive while it has something to say: the tooltip itself waits for the
-        // pointer over its target, and living only while hovered restarts that wait on
-        // every move, so it never shows.
+        // Kept alive for as long as it has something to say: the tooltip waits
+        // for the pointer over its target, and one created on hover would restart
+        // that wait on every move.
         active: root.description.length > 0
         z: 10000
         width: 0

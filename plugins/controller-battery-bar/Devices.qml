@@ -1,14 +1,16 @@
-pragma ComponentBehavior: Bound
+pragma Singleton
 
 import QtQuick
 import Quickshell.Services.UPower
+import qs.services
 
-// Peripheral detection for the bar widget.
+// Peripheral detection and battery state shared by the bar widget, its icons and
+// its popout, so all three agree on which devices exist and what a level looks
+// like.
 //
-// Everything UPower reports with a battery shows up here: controllers, headsets,
-// keyboards, mice. The kind only decides the icon and the label, because the
-// point of the widget is telling a controller from a headset at a glance instead
-// of showing a second generic battery.
+// This is a singleton, and QML singletons outlive the widget the shell rebuilds
+// when a setting changes, so it holds no settings: the components read them and
+// hand the value in.
 //
 // UPower only exposes a device while the kernel has a battery for it: a wireless
 // Steam controller disappears from the list while the Steam client is running,
@@ -16,53 +18,44 @@ import Quickshell.Services.UPower
 QtObject {
     id: root
 
-    // Paints a fixed set of devices instead of the real ones, so every kind,
-    // colour and layout can be checked without the hardware at hand.
-    property bool demoMode: false
+    // Level thresholds, used by the icon and by the popout cards.
+    readonly property real warnLevel: 0.3
+    readonly property real lowLevel: 0.1
 
-    readonly property var peripherals: root.demoMode ? root.demoDevices : UPower.devices.values.filter(d => root.isPeripheral(d))
+    // Battery levels read as a traffic light rather than as theme accents; the
+    // critical band follows the theme so it stays legible on light and dark
+    // surfaces alike.
+    readonly property color okColour: "#22c55e"
+    readonly property color warnColour: "#f59e0b"
+    readonly property color lowColour: Colours.palette.m3error
 
-    // Lowest first: the bar shows the device that is closest to running out.
-    readonly property var sorted: root.peripherals.slice().sort((a, b) => (a.percentage ?? 1) - (b.percentage ?? 1))
-    readonly property var worst: root.sorted.length > 0 ? root.sorted[0] : null
+    readonly property var all: UPower.devices.values.filter(d => root.isPeripheral(d))
 
-    readonly property var demoDevices: [
-        {
-            "model": "Xbox Wireless Controller",
-            "percentage": 0.82,
-            "state": UPowerDeviceState.Discharging,
-            "nativePath": "/org/freedesktop/UPower/devices/gaming_input_dev_demo_controller",
-            "isPresent": true
-        },
-        {
-            "model": "WH-1000XM4",
-            "percentage": 0.45,
-            "state": UPowerDeviceState.Discharging,
-            "nativePath": "/org/freedesktop/UPower/devices/headset_dev_demo_headset",
-            "isPresent": true
-        },
-        {
-            "model": "Keychron K3",
-            "percentage": 0.12,
-            "state": UPowerDeviceState.Discharging,
-            "nativePath": "/org/freedesktop/UPower/devices/keyboard_dev_demo_keyboard",
-            "isPresent": true
-        },
-        {
-            "model": "MX Master 3S",
-            "percentage": 0.66,
-            "state": UPowerDeviceState.Discharging,
-            "nativePath": "/org/freedesktop/UPower/devices/mouse_dev_demo_mouse",
-            "isPresent": true
-        }
-    ]
+    // The devices to draw. Controllers are what the plugin is for; the rest are
+    // opt-in through the "Also list mice, keyboards and headsets" setting.
+    function listed(showAllPeripherals: bool): var {
+        return root.all.filter(d => showAllPeripherals || root.kindFor(d) === "controller");
+    }
 
-    // A laptop battery is the machine, not a peripheral, and line power has no
-    // level to show.
-    function byPath(path: string): var {
+    // The device closest to running out, with the devices on a cable considered
+    // last: one resting on its dock must not mask one that is about to die.
+    function weakest(list: var): var {
+        const sorted = list.slice().sort((a, b) => (a.percentage ?? 1) - (b.percentage ?? 1));
+        const unplugged = sorted.filter(d => !root.pluggedInFor(d));
+        if (unplugged.length > 0)
+            return unplugged[0];
+        return sorted.length > 0 ? sorted[0] : null;
+    }
+
+    function levelColour(level: real, pluggedIn: bool): color {
+        if (pluggedIn)
+            return root.okColour;
+        return level > root.warnLevel ? root.okColour : level > root.lowLevel ? root.warnColour : root.lowColour;
+    }
+
+    function byPath(list: var, path: string): var {
         if (!path)
             return null;
-        const list = root.peripherals;
         for (let i = 0; i < list.length; i++) {
             if ((list[i].nativePath ?? "") === path)
                 return list[i];
@@ -70,6 +63,8 @@ QtObject {
         return null;
     }
 
+    // A laptop battery is the machine, not a peripheral, and line power has no
+    // level to show.
     function isPeripheral(d: var): bool {
         if (!d || d.isLaptopBattery || !d.isPresent)
             return false;
@@ -164,7 +159,7 @@ QtObject {
     }
 
     function percentFor(d: var): int {
-        return Math.round((d.percentage ?? 0) * 100);
+        return Math.round((d?.percentage ?? 0) * 100);
     }
 
     function chargingFor(d: var): bool {
