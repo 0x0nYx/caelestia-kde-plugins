@@ -1,20 +1,20 @@
 import QtQuick
-import Quickshell
 import Caelestia
-import qs.services
+import Caelestia.Config
+import "."
 
+// The plugin watches both game mode sources and announces the Feral one, which
+// the shell knows nothing about. The visible part is the bar widget.
 Item {
     id: root
 
-    // The plugin only needs to watch for game mode and announce it with the
-    // shell's own toast; the visual part lives in the bar widget.
     visible: false
     implicitWidth: 0
     implicitHeight: 0
 
-    function announce(enabled) {
-        if (enabled)
-            Toaster.toast(qsTr("Game mode enabled"), qsTr("Detected by gamemoded"), "gamepad");
+    function announce(active: bool): void {
+        if (active)
+            Toaster.toast(qsTr("Game mode enabled"), qsTr("Started by gamemoded"), "gamepad");
         else
             Toaster.toast(qsTr("Game mode disabled"), qsTr("gamemoded is no longer active"), "gamepad");
     }
@@ -22,12 +22,14 @@ Item {
     Connections {
         target: detect
 
-        function onFeralActiveChanged() {
-            // Caelestia's own game mode already has its own toast, so only
-            // announce the external gamemoded case here.
-            if (GameMode.enabled)
+        function onFeralActiveChanged(): void {
+            GameModeState.feral = detect.feralActive;
+
+            // Caelestia's own toggle already has a toast, and game mode toasts
+            // can be turned off in the shell settings: respect both.
+            if (GameModeState.caelestia || !GlobalConfig.utilities.toasts.gameModeChanged)
                 return;
-            Qt.callLater(root.announce, detect.feralActive);
+            root.announce(detect.feralActive);
         }
     }
 
