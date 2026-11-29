@@ -1,7 +1,7 @@
 {
   "format": "caelestia-plugin-index",
   "version": 1,
-  "generated": "2026-11-29T17:06:52Z",
+  "generated": "2026-11-29T17:25:42Z",
   "plugins": [
     {
       "id": "caelestia-assistant",
@@ -67,8 +67,8 @@
       "id": "controller-battery-bar",
       "path": "plugins/controller-battery-bar",
       "name": "Controller Battery Bar",
-      "description": "Game controller battery as a ring in the bar: it empties as the battery drains, keeps the percentage inside and changes colour (green above 30%, amber down to 10%, red below), with a popout showing each controller's name, state, energy, draw and MAC address. It lives only in the panel, so it is visible while playing and reads at a glance: a more graphical, colour-coded alternative to the generic battery indicator the system shows.",
-      "version": "1.0.0",
+      "description": "Peripheral battery as an icon in the bar: the glyph is the device and only the charged part is painted, so a half-drawn controller reads as half a battery. Hovering says which device it is and how much is left; clicking opens a popout with its state, energy, draw, health and MAC address. It hides itself when nothing with a battery is connected, and stays visible while playing fullscreen games.",
+      "version": "1.1.0",
       "license": "MIT",
       "type": "quickshell",
       "icon": "sports_esports",
@@ -91,6 +91,12 @@
         {
           "id": "showAllPeripherals",
           "label": "Also list mice, keyboards and headsets",
+          "type": "toggle",
+          "default": false
+        },
+        {
+          "id": "iconPerDevice",
+          "label": "One icon per device",
           "type": "toggle",
           "default": false
         }
