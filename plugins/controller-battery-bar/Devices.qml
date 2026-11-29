@@ -1,91 +1,178 @@
-pragma Singleton
+pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtCore
 import Quickshell.Services.UPower
-import qs.services
 
-// Controller detection and battery state shared by the bar widget and its
-// popout.
+// Peripheral detection for the bar widget.
 //
-// UPower only exposes a controller while the kernel has a battery for it: a
-// wireless Steam controller disappears from the list while the Steam client is
-// running, because Steam takes the device over.
+// Everything UPower reports with a battery shows up here: controllers, headsets,
+// keyboards, mice. The kind only decides the icon and the label, because the
+// point of the widget is telling a controller from a headset at a glance instead
+// of showing a second generic battery.
+//
+// UPower only exposes a device while the kernel has a battery for it: a wireless
+// Steam controller disappears from the list while the Steam client is running,
+// because Steam takes the device over.
 QtObject {
     id: root
 
-    // Level thresholds, used by the ring and by the popout cards.
-    readonly property real warnLevel: 0.3
-    readonly property real lowLevel: 0.1
+    // Paints a fixed set of devices instead of the real ones, so every kind,
+    // colour and layout can be checked without the hardware at hand.
+    property bool demoMode: false
 
-    // Battery levels read as a traffic light rather than as theme accents; the
-    // critical band follows the theme so it stays legible on light and dark
-    // surfaces alike.
-    readonly property color okColour: "#22c55e"
-    readonly property color warnColour: "#f59e0b"
-    readonly property color lowColour: Colours.palette.m3error
+    readonly property var peripherals: root.demoMode ? root.demoDevices : UPower.devices.values.filter(d => root.isPeripheral(d))
 
-    // Backed by the "Also list mice, keyboards and headsets" toggle in the manifest.
-    readonly property bool showAllPeripherals: settings.showAllPeripherals
+    // Lowest first: the bar shows the device that is closest to running out.
+    readonly property var sorted: root.peripherals.slice().sort((a, b) => (a.percentage ?? 1) - (b.percentage ?? 1))
+    readonly property var worst: root.sorted.length > 0 ? root.sorted[0] : null
 
-    // First matching rule wins. "match" is tested against the device's sysfs
-    // path and model. These rules also decide what counts as a controller, so a
-    // device matching none of them is ignored unless showAllPeripherals is on.
-    property var nameRules: [
-        { match: /steam/i, name: "Steam Controller" },
-        { match: /ps-controller|dualsense|dualshock/i, name: "PlayStation Controller" },
-        { match: /controller|gamepad|joystick/i, name: "Controller" }
+    readonly property var demoDevices: [
+        {
+            "model": "Xbox Wireless Controller",
+            "percentage": 0.82,
+            "state": UPowerDeviceState.Discharging,
+            "nativePath": "/org/freedesktop/UPower/devices/gaming_input_dev_demo_controller",
+            "isPresent": true
+        },
+        {
+            "model": "WH-1000XM4",
+            "percentage": 0.45,
+            "state": UPowerDeviceState.Discharging,
+            "nativePath": "/org/freedesktop/UPower/devices/headset_dev_demo_headset",
+            "isPresent": true
+        },
+        {
+            "model": "Keychron K3",
+            "percentage": 0.12,
+            "state": UPowerDeviceState.Discharging,
+            "nativePath": "/org/freedesktop/UPower/devices/keyboard_dev_demo_keyboard",
+            "isPresent": true
+        },
+        {
+            "model": "MX Master 3S",
+            "percentage": 0.66,
+            "state": UPowerDeviceState.Discharging,
+            "nativePath": "/org/freedesktop/UPower/devices/mouse_dev_demo_mouse",
+            "isPresent": true
+        }
     ]
 
-    readonly property var controllers: UPower.devices.values.filter(d => root.isController(d))
-
-    // The controller the ring reports on: the weakest one that is not plugged
-    // in, so a controller resting on its dock cannot mask one that is about to
-    // die. When every controller is plugged in, the weakest of those is shown.
-    readonly property var worst: {
-        const unplugged = root.controllers.filter(d => !root.pluggedInFor(d));
-        const pool = unplugged.length > 0 ? unplugged : root.controllers;
-        return pool.length > 0 ? pool.reduce((a, b) => (b.percentage ?? 0) < (a.percentage ?? 0) ? b : a) : null;
+    // A laptop battery is the machine, not a peripheral, and line power has no
+    // level to show.
+    function byPath(path: string): var {
+        if (!path)
+            return null;
+        const list = root.peripherals;
+        for (let i = 0; i < list.length; i++) {
+            if ((list[i].nativePath ?? "") === path)
+                return list[i];
+        }
+        return null;
     }
 
-    readonly property real worstLevel: root.worst ? (root.worst.percentage ?? 0) : 1
-    readonly property bool allPluggedIn: root.controllers.length > 0 && root.controllers.every(d => root.pluggedInFor(d))
-
-    function levelColour(level: real, pluggedIn: bool): color {
-        if (pluggedIn)
-            return root.okColour;
-        return level > root.warnLevel ? root.okColour : level > root.lowLevel ? root.warnColour : root.lowColour;
-    }
-
-    function isController(d: var): bool {
-        if (d.isLaptopBattery || d.type === UPowerDeviceType.LinePower || !d.isPresent)
+    function isPeripheral(d: var): bool {
+        if (!d || d.isLaptopBattery || !d.isPresent)
             return false;
-        return root.showAllPeripherals || d.type === UPowerDeviceType.GamingInput || root.ruleFor(d) !== null;
+        if (d.type === UPowerDeviceType.LinePower)
+            return false;
+        return typeof d.percentage === "number" && isFinite(d.percentage) && d.percentage >= 0;
     }
 
-    function ruleFor(d: var): var {
-        const id = (d.nativePath ?? "") + " " + (d.model ?? "");
-        return root.nameRules.find(r => r.match.test(id)) ?? null;
+    // UPower's own type is the reliable one; the names cover the devices the
+    // kernel reports as unknown (wireless headsets and most controllers).
+    function kindFor(d: var): string {
+        if (!d)
+            return "other";
+        if (d.type === UPowerDeviceType.GamingInput)
+            return "controller";
+        if (d.type === UPowerDeviceType.Mouse)
+            return "mouse";
+        if (d.type === UPowerDeviceType.Keyboard)
+            return "keyboard";
+        if (d.type === UPowerDeviceType.Headset)
+            return "headset";
+        if (d.type === UPowerDeviceType.Touchpad)
+            return "touchpad";
+        if (d.type === UPowerDeviceType.Phone)
+            return "phone";
+        if (d.type === UPowerDeviceType.Wearable)
+            return "watch";
+
+        const id = ((d.nativePath ?? "") + " " + (d.model ?? "")).toLowerCase();
+        if (/controller|gamepad|joystick|dualsense|dualshock|xbox|steam/.test(id))
+            return "controller";
+        if (/headset|headphone|earbud|airpod|buds\b|arctis|hyperx|wh-1000|wh1000/.test(id))
+            return "headset";
+        if (/keyboard|keychron|nuphy/.test(id))
+            return "keyboard";
+        if (/mouse|mx master|mx anywhere|deathadder|basilisk|naga|g pro/.test(id))
+            return "mouse";
+        if (/touchpad|trackpad/.test(id))
+            return "touchpad";
+        if (/smartphone|phone|pixel|galaxy s/.test(id))
+            return "phone";
+        if (/watch|wearable|band/.test(id))
+            return "watch";
+        return "other";
+    }
+
+    function iconFor(d: var): string {
+        switch (root.kindFor(d)) {
+        case "controller":
+            return "sports_esports";
+        case "headset":
+            return "headset";
+        case "keyboard":
+            return "keyboard";
+        case "mouse":
+            return "mouse";
+        case "touchpad":
+            return "touch_app";
+        case "phone":
+            return "smartphone";
+        case "watch":
+            return "watch";
+        default:
+            return "devices_other";
+        }
+    }
+
+    function kindLabel(d: var): string {
+        switch (root.kindFor(d)) {
+        case "controller":
+            return qsTr("Controller");
+        case "headset":
+            return qsTr("Headset");
+        case "keyboard":
+            return qsTr("Keyboard");
+        case "mouse":
+            return qsTr("Mouse");
+        case "touchpad":
+            return qsTr("Touchpad");
+        case "phone":
+            return qsTr("Phone");
+        case "watch":
+            return qsTr("Watch");
+        default:
+            return qsTr("Device");
+        }
     }
 
     function labelFor(d: var): string {
-        return root.ruleFor(d)?.name ?? (d.model || qsTr("Controller"));
+        const model = (d?.model ?? "").trim();
+        return model !== "" ? model : root.kindLabel(d);
+    }
+
+    function percentFor(d: var): int {
+        return Math.round((d.percentage ?? 0) * 100);
     }
 
     function chargingFor(d: var): bool {
         return d.state === UPowerDeviceState.Charging || d.state === UPowerDeviceState.PendingCharge;
     }
 
-    // A docked controller is not charging but is still plugged in.
+    // A docked device is not charging but is still plugged in.
     function pluggedInFor(d: var): bool {
         return root.chargingFor(d) || d.state === UPowerDeviceState.FullyCharged;
-    }
-
-    Settings {
-        id: settings
-
-        category: "Plugin_controller-battery-bar"
-
-        property bool showAllPeripherals: false
     }
 }

@@ -38,5 +38,13 @@
       "component": "BarWidget.qml",
       "popout": "Popout.qml"
     }
+  ],
+  "settings": [
+    {
+      "id": "show_all_devices",
+      "label": "Show icon per device",
+      "type": "toggle",
+      "default": false
+    }
   ]
 }

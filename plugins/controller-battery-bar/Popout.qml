@@ -2,40 +2,47 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.UPower
+import Caelestia.Config
 import qs.components
 import qs.components.controls
 import qs.services
 import "."
 
-// Popout listing every connected controller with the same data the desktop
+// Popout listing every connected device with the same data the desktop
 // widget shows, plus a few extras UPower exposes (energy, draw, health, sysfs).
 ColumnLayout {
     id: root
 
-    readonly property var controllers: Devices.controllers
+    // Same thresholds the bar widget uses.
+    readonly property real warnLevel: 0.3
+    readonly property real lowLevel: 0.1
 
-    // Cards need room for their longest detail row; the shell clamps the popout
-    // to the screen.
-    readonly property int minWidth: 340
+    readonly property var peripherals: devices.peripherals
+    // Mode 2 opens this popout for one device; mode 1 lists every one of them.
+    readonly property var shown: {
+        if (Proto.mode !== 2)
+            return root.peripherals;
+        const picked = devices.byPath(Proto.selected) ?? devices.worst;
+        return picked ? [picked] : [];
+    }
 
-    width: Math.max(root.minWidth, cardLayout.implicitWidth)
+    width: Math.max(340, cardLayout.implicitWidth)
     spacing: Tokens.spacing.medium
 
-    // UPower reports 0 for values it cannot provide and a negative rate while
-    // discharging, so "different from zero" is what tells a real reading apart.
     function has(d: var, key: string): bool {
         const v = d ? d[key] : undefined;
-        return typeof v === "number" && isFinite(v) && v !== 0;
+        return typeof v === "number" && isFinite(v) && v > 0;
     }
 
     function watt(v: double): string {
-        return qsTr("%1 W").arg(Math.round(v * 10) / 10);
+        return (Math.round(v * 10) / 10) + " W";
     }
 
     function wattHour(v: double): string {
-        return qsTr("%1 Wh").arg(Math.round(v * 10) / 10);
+        return (Math.round(v * 10) / 10) + " Wh";
     }
 
     function duration(seconds: double): string {
@@ -50,13 +57,20 @@ ColumnLayout {
     }
 
     function stateFor(d: var): string {
-        if (Devices.chargingFor(d))
+        if (devices.chargingFor(d))
             return qsTr("Charging");
         if (d.state === UPowerDeviceState.FullyCharged)
             return qsTr("Fully charged");
         if (d.state === UPowerDeviceState.Discharging)
             return qsTr("Discharging");
         return qsTr("Unknown");
+    }
+
+    function colourFor(d: var): color {
+        if (devices.pluggedInFor(d))
+            return "#4ade80";
+        const level = d.percentage ?? 0;
+        return level > root.warnLevel ? "#4ade80" : level > root.lowLevel ? "#fbbf24" : "#ef4444";
     }
 
     component DetailRow: RowLayout {
@@ -74,18 +88,28 @@ ColumnLayout {
             font: Tokens.font.body.small
         }
 
-        StyledText {
+        Item {
             Layout.fillWidth: true
+        }
+
+        StyledText {
             text: row.value
             font: Tokens.font.body.small
             horizontalAlignment: Text.AlignRight
             elide: Text.ElideMiddle
+            Layout.maximumWidth: root.width * 0.55
         }
     }
 
+    Component.onCompleted: console.log("[pop-item] created", Proto.mode, root.shown.length)
+
+    Devices {
+        id: devices
+    }
+
     StyledText {
-        visible: root.controllers.length === 0
-        text: qsTr("No controller connected")
+        visible: root.peripherals.length === 0
+        text: qsTr("No device with a battery connected")
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.medium
     }
@@ -98,7 +122,7 @@ ColumnLayout {
 
         Repeater {
             model: ScriptModel {
-                values: root.controllers
+                values: root.shown
             }
 
             StyledRect {
@@ -107,8 +131,7 @@ ColumnLayout {
                 required property var modelData
 
                 readonly property real level: modelData.percentage ?? 0
-                readonly property bool pluggedIn: Devices.pluggedInFor(card.modelData)
-                readonly property color levelColour: Devices.levelColour(card.level, card.pluggedIn)
+                readonly property color levelColour: root.colourFor(card.modelData)
                 readonly property string mac: root.macFor(card.modelData)
 
                 Layout.fillWidth: true
@@ -143,7 +166,7 @@ ColumnLayout {
                                 anchors.centerIn: parent
                                 text: Math.round(card.level * 100)
                                 color: card.levelColour
-                                font: Tokens.font.label.medium
+                                font: Tokens.font.label.builders.medium.size(13).build()
                             }
                         }
 
@@ -153,14 +176,14 @@ ColumnLayout {
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: Devices.labelFor(card.modelData)
+                                text: devices.labelFor(card.modelData)
                                 font: Tokens.font.title.small
                                 elide: Text.ElideRight
                             }
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: root.stateFor(card.modelData)
+                                text: devices.kindLabel(card.modelData) + " · " + root.stateFor(card.modelData)
                                 color: card.levelColour
                                 font: Tokens.font.body.small
                                 elide: Text.ElideRight
@@ -168,14 +191,14 @@ ColumnLayout {
                         }
 
                         MaterialIcon {
-                            text: card.pluggedIn ? "battery_charging_full" : "sports_esports"
+                            text: devices.pluggedInFor(card.modelData) ? "battery_charging_full" : devices.iconFor(card.modelData)
                             color: card.levelColour
                             fontStyle: Tokens.font.icon.medium
                         }
                     }
 
                     DetailRow {
-                        visible: root.has(card.modelData, "energyCapacity")
+                        visible: root.has(card.modelData, "energy") && root.has(card.modelData, "energyCapacity")
                         label: qsTr("Energy")
                         value: root.wattHour(card.modelData.energy ?? 0) + " / " + root.wattHour(card.modelData.energyCapacity ?? 0)
                     }
@@ -183,17 +206,17 @@ ColumnLayout {
                     DetailRow {
                         visible: root.has(card.modelData, "changeRate")
                         label: qsTr("Power draw")
-                        value: root.watt(Math.abs(card.modelData.changeRate ?? 0))
+                        value: root.watt(card.modelData.changeRate ?? 0)
                     }
 
                     DetailRow {
-                        visible: Devices.chargingFor(card.modelData) && root.has(card.modelData, "timeToFull")
+                        visible: devices.chargingFor(card.modelData) && root.has(card.modelData, "timeToFull")
                         label: qsTr("Until full")
                         value: root.duration(card.modelData.timeToFull ?? 0)
                     }
 
                     DetailRow {
-                        visible: !card.pluggedIn && root.has(card.modelData, "timeToEmpty")
+                        visible: !devices.pluggedInFor(card.modelData) && root.has(card.modelData, "timeToEmpty")
                         label: qsTr("Remaining")
                         value: root.duration(card.modelData.timeToEmpty ?? 0)
                     }
@@ -201,7 +224,7 @@ ColumnLayout {
                     DetailRow {
                         visible: card.modelData.healthSupported === true && root.has(card.modelData, "healthPercentage")
                         label: qsTr("Health")
-                        value: qsTr("%1%").arg(Math.round(card.modelData.healthPercentage ?? 0))
+                        value: Math.round(card.modelData.healthPercentage ?? 0) + "%"
                     }
 
                     DetailRow {
