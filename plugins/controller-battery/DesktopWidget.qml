@@ -6,15 +6,21 @@ import QtQuick.Effects
 import QtCore
 import Quickshell
 import Quickshell.Services.UPower
+import Caelestia.Config
+import qs.components
 import "."
 
 // Desktop widget: battery level of connected game controllers, one ring per
-// controller with an icon in the middle.
+// controller with an icon in the middle. With the "Also list mice, keyboards
+// and headsets" setting on, every other battery-powered peripheral gets a ring
+// too, with the glyph for its kind.
 //
 // - Drag the card to move it; the position is remembered.
 //   Double-click the card to put it back to its default corner.
 // - Replace the SVG files in the "icons" folder with your own artwork
-//   (same file names), or point the rules below at other files.
+//   (same file names), or point the rules below at other files. Kinds
+//   without artwork use a Material Symbols glyph; add an SVG to kindIcons to
+//   replace one.
 // - Devices come from UPower, so a controller only shows up while the kernel
 //   exposes a battery for it (the Steam controller disappears while the Steam
 //   client is running, because Steam takes the device over).
@@ -45,46 +51,49 @@ Item {
     readonly property bool showLabels: true       // controller name under the percentage
     readonly property bool tintIcons: true        // recolour icons to the theme; turn off for coloured SVGs
     readonly property real lowThreshold: 0.2      // fraction at or below which the ring turns red
+    // traffic light instead of the theme accent with "Colour by batter level" on:
+    // green above warnLevel or while plugged in, amber down to criticalLevel,
+    // red below
+    readonly property real warnLevel: 0.3
+    readonly property real criticalLevel: 0.1
+    readonly property color okColour: "#22c55e"
+    readonly property color warnColour: "#f59e0b"
     readonly property bool onlyFirstScreen: true  // show on one monitor only
-    readonly property bool showAllPeripherals: false // also list mice, keyboards, headsets...
 
-    // First matching rule wins. "match" is tested against the device's sysfs
-    // name and model; "icon" is relative to this folder. These rules also
-    // decide what counts as a controller, so a device matching none of them is
-    // ignored unless showAllPeripherals is on.
+    // "match" is tested against the device's sysfs
+    // name and model; "icon" is relative to this folder. A match also makes the
+    // device a controller, on top of UPower's own type and the names that
+    // Devices.qml recognises.
     readonly property var iconRules: [
         { match: /steam/i, name: "Steam Controller", icon: "icons/steam-controller.svg" },
         { match: /ps-controller|dualsense|dualshock/i, name: "PS5 Controller", icon: "icons/ps5-controller.svg" },
-        { match: /controller|gamepad|joystick/i, name: "Controller", icon: "icons/controller.svg" }
+        { match: /controller|gamepad|joystick|xbox/i, name: "Controller", icon: "icons/controller.svg" }
     ]
-    // For peripherals pulled in by showAllPeripherals, which no rule names.
-    readonly property string fallbackIcon: "icons/controller.svg"
+    // artwork per kind
+    // any left out here (headset, mouse, keyboard, touchpad, phone, watch, other) 
+    // are drawn with its Material Symbols glyph, e.g. add  mouse: "icons/mouse.svg"
+    readonly property var kindIcons: ({
+            controller: "icons/controller.svg"
+        })
     // ---------------------------------------------------------------------
 
     Theme {
         id: theme
     }
 
-    function isController(d: var): bool {
-        if (d.isLaptopBattery || d.type === UPowerDeviceType.LinePower || !d.isPresent)
-            return false;
-        return showAllPeripherals || d.type === UPowerDeviceType.GamingInput || ruleFor(d) !== null;
+    Devices {
+        id: devices
+
+        iconRules: root.iconRules
     }
 
-    function ruleFor(d: var): var {
-        const id = (d.nativePath ?? "") + " " + (d.model ?? "");
-        return iconRules.find(r => r.match.test(id)) ?? null;
+    // Empty when the device has no artwork: then drawn as a glyph.
+    function iconFor(d: var): string {
+        const file = devices.ruleFor(d)?.icon ?? root.kindIcons[devices.kindFor(d)] ?? "";
+        return file !== "" ? Qt.resolvedUrl(file).toString() : "";
     }
 
-    function labelFor(d: var): string {
-        return ruleFor(d)?.name ?? (d.model || "Controller");
-    }
-
-    function iconFor(d: var): url {
-        return Qt.resolvedUrl(ruleFor(d)?.icon ?? fallbackIcon);
-    }
-
-    readonly property var controllers: UPower.devices.values.filter(d => isController(d))
+    readonly property var controllers: devices.listed(UPower.devices.values, store.showAllPeripherals)
 
     readonly property bool onThisScreen: {
         if (!onlyFirstScreen || !screen)
@@ -99,6 +108,10 @@ Item {
 
         // -1,-1 means "never moved": use the default corner.
         property point cardPos: Qt.point(-1, -1)
+        // Set from the plugin's settings in the shell; the shell rebuilds the
+        // widget when it changes, so it is read fresh.
+        property bool showAllPeripherals: false
+        property bool levelColours: false
 
         category: "Plugin_controller-battery"
 
@@ -196,11 +209,17 @@ Item {
                     // A docked controller is not charging but is still plugged in.
                     readonly property bool pluggedIn: charging || full
                     readonly property bool low: level <= root.lowThreshold && !pluggedIn
-                    readonly property color ringColor: low ? theme.warn : theme.accent
+                    // Traffic light when the setting is on; otherwise the theme
+                    // accent, turning red at lowThreshold.
+                    readonly property color levelColour: pluggedIn || level > root.warnLevel ? root.okColour
+                        : level > root.criticalLevel ? root.warnColour : theme.warn
+                    readonly property color ringColor: store.levelColours ? levelColour : low ? theme.warn : theme.accent
 
                     // Resolved once per entry rather than inside each binding below.
-                    readonly property string label: root.labelFor(modelData)
-                    readonly property url icon: root.iconFor(modelData)
+                    readonly property string label: devices.labelFor(modelData)
+                    readonly property string icon: root.iconFor(modelData)
+                    readonly property string glyph: devices.glyphFor(modelData)
+                    readonly property color iconColor: low ? theme.warn : theme.secondary
 
                     // Eased copy of the level so the ring glides between readings.
                     property real shownLevel: level
@@ -259,6 +278,7 @@ Item {
                         }
 
                         Image {
+                            visible: entry.icon !== ""
                             anchors.centerIn: ring
                             width: root.ringSize * 0.6
                             height: width
@@ -271,8 +291,21 @@ Item {
                             layer.enabled: root.tintIcons
                             layer.effect: MultiEffect {
                                 colorization: 1.0
-                                colorizationColor: entry.low ? theme.warn : theme.secondary
+                                colorizationColor: entry.iconColor
                             }
+                        }
+
+                        // Devices without artwork: the glyph for their kind,
+                        // sized to the same box as the SVG icons.
+                        // A glyph is a font, so it is sized in points (96 dpi: 1 px = 0.75 pt)
+                        MaterialIcon {
+                            visible: entry.icon === ""
+                            anchors.centerIn: ring
+                            text: entry.glyph
+                            color: entry.iconColor
+                            fill: 1
+                            fontStyle: Tokens.font.icon.small
+                            fontScale: (root.ringSize * 0.5 * 0.75) / Tokens.font.icon.small.pointSize
                         }
                     }
 
@@ -280,7 +313,7 @@ Item {
                         width: root.labelWidth
                         horizontalAlignment: Text.AlignHCenter
                         text: Math.round(entry.level * 100) + "%" + (entry.pluggedIn ? " 🗲" : "")
-                        color: entry.low ? theme.warn : theme.secondary
+                        color: store.levelColours ? entry.levelColour : entry.iconColor
                         font.pixelSize: 15
                         font.bold: true
                         lineHeight: 20
