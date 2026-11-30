@@ -7,18 +7,33 @@ import Quickshell.Services.UPower
 // the sysfs path and model name cover the devices the kernel reports as
 // "unknown" (most controllers and wireless headsets).
 //
-// A plain object rather than a singleton: the shell rebuilds the widget when a
-// setting changes, and a fresh instance keeps nothing from the old one.
+// A plain object rather than a singleton: the widget hands its artwork rules to
+// this instance, and the shell rebuilds the widget when a setting changes.
+//
+// The detection here mirrors controller-battery-bar/Devices.qml; when changing
+// the classifier or the name patterns, update both plugins.
 QtObject {
     id: root
 
     // Set by the widget: the custom artwork rules for controllers (see
-    // DesktopWidget.qml). A rule match also makes a device a controller.
+    // DesktopWidget.qml). A rule only gives a controller its artwork and nicer
+    // name; it never changes how a device is classified.
     property var iconRules: []
 
-    // Order the kinds are drawn in, left to right. Controllers first: they are
+    // Everything a kind needs, in drawing order. Controllers first: they are
     // what the widget is for.
-    readonly property var kindOrder: ["controller", "headset", "mouse", "keyboard", "touchpad", "phone", "watch", "other"]
+    readonly property var kinds: ({
+            controller: { glyph: "sports_esports", label: qsTr("Controller") },
+            headset: { glyph: "headset", label: qsTr("Headset") },
+            mouse: { glyph: "mouse", label: qsTr("Mouse") },
+            keyboard: { glyph: "keyboard", label: qsTr("Keyboard") },
+            touchpad: { glyph: "touch_app", label: qsTr("Touchpad") },
+            phone: { glyph: "smartphone", label: qsTr("Phone") },
+            watch: { glyph: "watch", label: qsTr("Watch") },
+            other: { glyph: "devices_other", label: qsTr("Device") }
+        })
+
+    readonly property var kindOrder: Object.keys(root.kinds)
 
     // A laptop battery is the machine, not a peripheral, line power has no level
     // to show, and a device that reports no usable percentage has nothing to
@@ -58,9 +73,6 @@ QtObject {
         if (d.type === UPowerDeviceType.Wearable)
             return "watch";
 
-        if (root.ruleFor(d) !== null)
-            return "controller";
-
         const id = root.idFor(d).toLowerCase();
         if (/controller|gamepad|joystick|dualsense|dualshock|xbox|steam/.test(id))
             return "controller";
@@ -79,66 +91,49 @@ QtObject {
         return "other";
     }
 
+    function metaFor(d: var): var {
+        return root.kinds[root.kindFor(d)] ?? root.kinds.other;
+    }
+
     // Material Symbols glyph for kinds without artwork of their own.
     function glyphFor(d: var): string {
-        switch (root.kindFor(d)) {
-        case "controller":
-            return "sports_esports";
-        case "headset":
-            return "headset";
-        case "keyboard":
-            return "keyboard";
-        case "mouse":
-            return "mouse";
-        case "touchpad":
-            return "touch_app";
-        case "phone":
-            return "smartphone";
-        case "watch":
-            return "watch";
-        default:
-            return "devices_other";
-        }
+        return root.metaFor(d).glyph;
     }
 
     function kindLabel(d: var): string {
-        switch (root.kindFor(d)) {
-        case "controller":
-            return qsTr("Controller");
-        case "headset":
-            return qsTr("Headset");
-        case "keyboard":
-            return qsTr("Keyboard");
-        case "mouse":
-            return qsTr("Mouse");
-        case "touchpad":
-            return qsTr("Touchpad");
-        case "phone":
-            return qsTr("Phone");
-        case "watch":
-            return qsTr("Watch");
-        default:
-            return qsTr("Device");
-        }
+        return root.metaFor(d).label;
     }
 
-    // A rule's name wins (it is the nicer one for controllers), then the model
-    // the device reports, then the kind.
+    // A controller's rule name wins (it is the nicer one), then the model the
+    // device reports, then the kind.
     function labelFor(d: var): string {
-        const rule = root.ruleFor(d);
+        const rule = root.kindFor(d) === "controller" ? root.ruleFor(d) : null;
         if (rule?.name)
             return rule.name;
         const model = (d?.model ?? "").trim();
         return model !== "" ? model : root.kindLabel(d);
     }
 
+    function percentFor(d: var): int {
+        return Math.round((d?.percentage ?? 0) * 100);
+    }
+
+    function chargingFor(d: var): bool {
+        return d.state === UPowerDeviceState.Charging || d.state === UPowerDeviceState.PendingCharge;
+    }
+
+    // A docked device is not charging but is still plugged in.
+    function pluggedInFor(d: var): bool {
+        return root.chargingFor(d) || d.state === UPowerDeviceState.FullyCharged;
+    }
+
     // The devices to draw. Controllers are what the widget is for; the rest are
     // opt-in through the "Also list mice, keyboards and headsets" setting.
     function listed(devices: var, showAllPeripherals: bool): var {
-        const picked = devices.filter(d => root.isPeripheral(d) && (showAllPeripherals || root.kindFor(d) === "controller"));
-        // Stable sort by kind, so devices of one kind keep UPower's order.
-        return picked.map((d, i) => ({ d, i, k: root.kindOrder.indexOf(root.kindFor(d)) }))
-            .sort((a, b) => a.k - b.k || a.i - b.i)
-            .map(e => e.d);
+        const rank = d => root.kindOrder.indexOf(root.kindFor(d));
+        // filter() returns a new array, so sorting does not touch UPower's list.
+        // Sort is stable, so devices of one kind keep UPower's order.
+        return devices.filter(d => root.isPeripheral(d) && (showAllPeripherals || root.kindFor(d) === "controller"))
+            .sort((a, b) => rank(a) - rank(b));
     }
 }
