@@ -1,0 +1,48 @@
+{
+  "id": "controller-battery-bar",
+  "name": "Controller Battery Bar",
+  "description": "Peripheral battery as an icon in the bar: the glyph is the device and only the charged part is painted, so a half-drawn controller reads as half a battery. Hovering says which device it is and how much is left; clicking opens a popout with its state, energy, draw, health and MAC address. It hides itself when nothing with a battery is connected, and stays visible while playing fullscreen games.",
+  "version": "1.1.0",
+  "license": "MIT",
+  "type": "quickshell",
+  "icon": "sports_esports",
+  "keywords": [
+    "controller",
+    "gamepad",
+    "battery",
+    "bar",
+    "panel",
+    "gaming"
+  ],
+  "author": {
+    "name": "Alejandro Di Paola",
+    "url": "https://github.com/Amnesia1000"
+  },
+  "shell-compat": {
+    "min": "2.6.3"
+  },
+  "settings": [
+    {
+      "id": "showAllPeripherals",
+      "label": "Also list mice, keyboards and headsets",
+      "type": "toggle",
+      "default": false
+    },
+    {
+      "id": "iconPerDevice",
+      "label": "One icon per device",
+      "type": "toggle",
+      "default": false
+    }
+  ],
+  "barWidgets": [
+    {
+      "id": "controllerBatteryBar",
+      "name": "Controller Battery",
+      "icon": "sports_esports",
+      "defaultZone": "right",
+      "component": "BarWidget.qml",
+      "popout": "Popout.qml"
+    }
+  ]
+}
