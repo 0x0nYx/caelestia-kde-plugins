@@ -2,7 +2,7 @@
   "id": "caelestia-assistant",
   "name": "Caelestia Assistant",
   "description": "Offline-first assistant for the Caelestia shell: deterministic diagnostics, learned routing, natural-language settings editing, stream scanning, and a consent-gated agent. Python stdlib only; ships optional Quickshell sidebar/services integration surfaces for the shell. Run caelestia-assist in terminal to get started.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "quickshell",
   "author": {
     "name": "0x0nYx",

@@ -8,7 +8,7 @@ plugin store.
 | --- | --- |
 | Plugin id | `caelestia-assistant` |
 | Type | `quickshell` (Quickshell QML integration surfaces + a Python CLI core) |
-| Version | 0.1.0 (tracks upstream `assistant.__version__`) |
+| Version | 0.1.1 (tracks upstream `assistant.__version__`) |
 | License | GPL-3.0-or-later |
 | Upstream | [0x0nYx/caelestia-assistant](https://github.com/0x0nYx/caelestia-assistant) |
 
