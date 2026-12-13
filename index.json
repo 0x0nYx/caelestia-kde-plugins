@@ -1,7 +1,7 @@
 {
   "format": "caelestia-plugin-index",
   "version": 1,
-  "generated": "2026-12-12T01:42:43Z",
+  "generated": "2026-12-13T18:24:53Z",
   "plugins": [
     {
       "id": "caelestia-assistant",
@@ -241,6 +241,121 @@
       "shell-compat": {
         "min": "2.3"
       }
+    },
+    {
+      "id": "snowfall",
+      "path": "plugins/snowfall",
+      "name": "Snowfall",
+      "description": "A winter scene over the desktop with snow, frost and lights. Optionally follow local weather or play with the scene.",
+      "icon": "icon.svg",
+      "version": "1.0.0",
+      "type": "quickshell",
+      "author": {
+        "name": "0xSolanaceae",
+        "url": "https://github.com/0xSolanaceae"
+      },
+      "license": "GPL-3.0-or-later",
+      "keywords": [
+        "snow",
+        "winter",
+        "christmas",
+        "holiday",
+        "desktop",
+        "background"
+      ],
+      "shell-compat": {
+        "min": "2.3"
+      },
+      "backgroundWidgets": [
+        {
+          "id": "snowfall",
+          "name": "Snowfall",
+          "component": "Snowfall.qml",
+          "z": 2
+        }
+      ],
+      "settings": [
+        {
+          "id": "enabled",
+          "label": "Show the winter scene",
+          "type": "toggle",
+          "default": true
+        },
+        {
+          "id": "intensity",
+          "label": "Snowflakes per screen",
+          "type": "number",
+          "default": 120,
+          "min": 10,
+          "max": 400,
+          "step": 10
+        },
+        {
+          "id": "speed",
+          "label": "Fall speed",
+          "type": "number",
+          "default": 4,
+          "min": 1,
+          "max": 10,
+          "step": 1
+        },
+        {
+          "id": "wind",
+          "label": "Wind",
+          "type": "number",
+          "default": 3,
+          "min": 0,
+          "max": 10,
+          "step": 1
+        },
+        {
+          "id": "tint",
+          "label": "Snow colour",
+          "type": "enum",
+          "default": "White",
+          "options": [
+            "White",
+            "Icy blue",
+            "Pale gold"
+          ]
+        },
+        {
+          "id": "drifts",
+          "label": "Snow banks along the bottom",
+          "type": "toggle",
+          "default": true
+        },
+        {
+          "id": "frost",
+          "label": "Frosted screen edges",
+          "type": "toggle",
+          "default": true
+        },
+        {
+          "id": "lights",
+          "label": "String of lights along the top",
+          "type": "toggle",
+          "default": true
+        },
+        {
+          "id": "twinkleLights",
+          "label": "Twinkle the lights",
+          "type": "toggle",
+          "default": true
+        },
+        {
+          "id": "weatherOnly",
+          "label": "Snow only when it is snowing outside",
+          "type": "toggle",
+          "default": false
+        },
+        {
+          "id": "playMode",
+          "label": "Play with the winter scene",
+          "type": "toggle",
+          "default": false
+        }
+      ]
     },
     {
       "id": "wallpaper-depth",
