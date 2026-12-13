@@ -209,8 +209,8 @@ Item {
                     readonly property bool pluggedIn: devices.pluggedInFor(modelData)
                     readonly property bool low: level <= root.lowThreshold && !pluggedIn
                     // Traffic light when the setting is on; otherwise the theme
-                    // accent, turning red at lowThreshold. One tone drives the
-                    // ring, icon and percentage so they cannot disagree.
+                    // accent, turning red at lowThreshold. The tone drives the ring and
+                    // percentage; the icon has its own colour below.
                     readonly property string tone: {
                         if (store.levelColours) {
                             if (pluggedIn || level > root.warnLevel)
@@ -225,6 +225,9 @@ Item {
                         : tone === "warn" ? root.warnColour : okRingColour
                     readonly property color foregroundColour: tone === "critical" ? theme.warn
                         : tone === "warn" ? root.warnColour : okForegroundColour
+                    // The icon keeps the theme colour and only turns red when low; the traffic
+                    // light colours only the ring and percentage.
+                    readonly property color iconColour: low ? theme.warn : theme.secondary
 
                     // Resolved once per entry rather than inside each binding below.
                     readonly property string label: devices.labelFor(modelData)
@@ -302,7 +305,7 @@ Item {
                             layer.enabled: root.tintIcons
                             layer.effect: MultiEffect {
                                 colorization: 1.0
-                                colorizationColor: entry.foregroundColour
+                                colorizationColor: entry.iconColour
                             }
                         }
 
@@ -311,7 +314,7 @@ Item {
                             visible: !entry.hasArtwork
                             anchors.centerIn: ring
                             text: entry.glyph
-                            color: entry.foregroundColour
+                            color: entry.iconColour
                             fill: 1
                             fontStyle: root.glyphFont
                         }
