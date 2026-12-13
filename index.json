@@ -1,7 +1,7 @@
 {
   "format": "caelestia-plugin-index",
   "version": 1,
-  "generated": "2026-12-13T18:25:53Z",
+  "generated": "2026-12-13T23:11:56Z",
   "plugins": [
     {
       "id": "caelestia-assistant",
@@ -36,7 +36,7 @@
       },
       "name": "Controller Battery",
       "description": "Desktop widget showing the battery level of connected game controllers (PS5, Steam, Xbox, ...) as rings, and optionally of mice, keyboards, headsets and other peripherals. Drag to move, double-click to reset.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "license": "MIT",
       "type": "quickshell",
       "keywords": [
