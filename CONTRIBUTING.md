@@ -17,6 +17,7 @@ Thanks for contributing! This store is the official community appstore for the C
    - use `restart` only if your plugin needs a shell restart after installation. Turning it off and on again in the Plugins page is live and never restart-bound.
    - if you offer `settings`, give each one a `description` saying what it changes or what happens when it is off, and a `group` if the plugin has more than a handful. The shell renders them under that heading, with the description as a second line.
    - declare `capabilities`: what the plugin reaches for, from the list in the [ingestion contract](docs/ingestion-contract.md#capabilities). A manifest that declares none is shown as **full access**, so say what the code really does and nothing more.
+   - set `category` to the group the store lists the plugin under: `appearance`, `widgets`, `utilities` or `fun`.
 4. Add a `LICENSE` file for your plugin (see [Licensing](#licensing)).
 5. Add your plugin content. Type-specific requirements:
    - `quickshell` - at least one `.qml` file.

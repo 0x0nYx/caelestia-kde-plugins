@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -53,6 +54,22 @@ def author_handle(meta):
     return candidate if HANDLE.fullmatch(candidate) else ""
 
 
+def updated(relative_path):
+    """Date of the last commit that touched a plugin folder, or "" without git history."""
+    try:
+        result = subprocess.run(
+            ["git", "log", "-1", "--format=%cI", "--", relative_path],
+            capture_output=True,
+            text=True,
+            cwd=validate.REPO_ROOT,
+        )
+    except OSError:
+        return ""
+    if result.returncode != 0:
+        return ""
+    return result.stdout.strip()
+
+
 def build():
     schema = validate.load_json(validate.SCHEMA_PATH)
     owners = maintainers()
@@ -69,6 +86,9 @@ def build():
         entry = {"id": meta["id"], "path": f"plugins/{plugin_dir.name}"}
         entry.update(meta)
         entry["official"] = author_handle(meta) in owners
+        dated = updated(entry["path"])
+        if dated != "":
+            entry["updated"] = dated
         entries.append(entry)
 
     entries.sort(key=lambda entry: entry["id"])

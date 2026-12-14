@@ -35,6 +35,10 @@
       "description": "Kind of plugin. The set is extended by the maintainers as the shell gains capabilities.",
       "enum": ["quickshell", "kwineffect", "theme"]
     },
+    "category": {
+      "description": "User-facing category the store groups and filters by.",
+      "enum": ["appearance", "widgets", "utilities", "fun"]
+    },
     "author": {
       "description": "Plugin author. Either a name string or an object with optional contact info.",
       "oneOf": [

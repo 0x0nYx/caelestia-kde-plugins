@@ -6,6 +6,7 @@
   "mediaurl": "media.gif",
   "version": "0.1.0",
   "type": "quickshell",
+  "category": "utilities",
   "restart": "false",
   "author": {
     "name": "Your Name",
