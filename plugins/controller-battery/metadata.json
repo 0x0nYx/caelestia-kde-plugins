@@ -6,8 +6,11 @@
   },
   "name": "Controller Battery",
   "description": "Desktop widget showing the battery level of connected game controllers (PS5, Steam, Xbox, ...) as rings, and optionally of mice, keyboards, headsets and other peripherals. Drag to move, double-click to reset.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "license": "MIT",
+  "capabilities": [
+    "background"
+  ],
   "type": "quickshell",
   "keywords": [
     "controller",
@@ -29,13 +32,17 @@
       "id": "showAllPeripherals",
       "label": "Also list mice, keyboards and headsets",
       "type": "toggle",
-      "default": false
+      "default": false,
+      "description": "Shows a ring for mice, keyboards, headsets and other battery-powered peripherals as well as controllers.",
+      "icon": "devices"
     },
     {
       "id": "levelColours",
       "label": "Colour by battery level (green / amber / red)",
       "type": "toggle",
-      "default": false
+      "default": false,
+      "description": "Fills each ring with a green, amber or red accent instead of the theme colour.",
+      "icon": "palette"
     }
   ],
   "backgroundWidgets": [

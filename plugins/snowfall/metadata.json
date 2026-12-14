@@ -3,13 +3,16 @@
   "name": "Snowfall",
   "description": "A winter scene over the desktop with snow, frost and lights. Optionally follow local weather or play with the scene.",
   "icon": "icon.svg",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "quickshell",
   "author": {
     "name": "0xSolanaceae",
     "url": "https://github.com/0xSolanaceae"
   },
   "license": "GPL-3.0-or-later",
+  "capabilities": [
+    "background"
+  ],
   "keywords": [
     "snow",
     "winter",
@@ -34,7 +37,10 @@
       "id": "enabled",
       "label": "Show the winter scene",
       "type": "toggle",
-      "default": true
+      "default": true,
+      "description": "Off hides the whole scene without removing the plugin.",
+      "group": "General",
+      "icon": "visibility"
     },
     {
       "id": "intensity",
@@ -43,7 +49,10 @@
       "default": 120,
       "min": 10,
       "max": 400,
-      "step": 10
+      "step": 10,
+      "description": "Snowflakes drawn per screen. More flakes cost more CPU.",
+      "group": "Snow",
+      "icon": "grain"
     },
     {
       "id": "speed",
@@ -52,7 +61,10 @@
       "default": 4,
       "min": 1,
       "max": 10,
-      "step": 1
+      "step": 1,
+      "description": "How fast the flakes fall.",
+      "group": "Snow",
+      "icon": "speed"
     },
     {
       "id": "wind",
@@ -61,7 +73,10 @@
       "default": 3,
       "min": 0,
       "max": 10,
-      "step": 1
+      "step": 1,
+      "description": "Sideways drift. Zero falls straight down.",
+      "group": "Snow",
+      "icon": "air"
     },
     {
       "id": "tint",
@@ -72,43 +87,64 @@
         "White",
         "Icy blue",
         "Pale gold"
-      ]
+      ],
+      "description": "Colour the flakes are drawn in.",
+      "group": "Snow",
+      "icon": "palette"
     },
     {
       "id": "drifts",
       "label": "Snow banks along the bottom",
       "type": "toggle",
-      "default": true
+      "default": true,
+      "description": "Snow banks piled along the bottom edge.",
+      "group": "Scene",
+      "icon": "landscape"
     },
     {
       "id": "frost",
       "label": "Frosted screen edges",
       "type": "toggle",
-      "default": true
+      "default": true,
+      "description": "Frosted edges around the screen.",
+      "group": "Scene",
+      "icon": "ac_unit"
     },
     {
       "id": "lights",
       "label": "String of lights along the top",
       "type": "toggle",
-      "default": true
+      "default": true,
+      "description": "The string of lights along the top edge.",
+      "group": "Scene",
+      "icon": "lightbulb"
     },
     {
       "id": "twinkleLights",
       "label": "Twinkle the lights",
       "type": "toggle",
-      "default": true
+      "default": true,
+      "description": "Makes the lights pulse instead of holding steady.",
+      "group": "Scene",
+      "icon": "flare"
     },
     {
       "id": "weatherOnly",
       "label": "Snow only when it is snowing outside",
       "type": "toggle",
-      "default": false
+      "default": false,
+      "description": "Draws the scene only while the weather service reports snow.",
+      "group": "Weather",
+      "icon": "cloud"
     },
     {
       "id": "playMode",
       "label": "Play with the winter scene",
       "type": "toggle",
-      "default": false
+      "default": false,
+      "description": "Lets the pointer push the snow around.",
+      "group": "Scene",
+      "icon": "touch_app"
     }
   ]
 }

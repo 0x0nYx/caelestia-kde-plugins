@@ -4,14 +4,19 @@
   "description": "Press Meta+Shift+W to view a full-screen wallpaper selector with glassmorphism UI.",
   "icon": "wallpaper",
   "mediaurl": "demo.mp4",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "quickshell",
-  "restart": true,
   "author": {
     "name": "ladybug-me",
     "url": "https://github.com/ladybug-me"
   },
   "license": "GPL-3.0-or-later",
+  "capabilities": [
+    "theme",
+    "process",
+    "files:read",
+    "files:write"
+  ],
   "keywords": [
     "wallpaper",
     "selector",
