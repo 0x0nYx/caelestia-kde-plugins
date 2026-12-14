@@ -35,6 +35,10 @@
       "description": "Kind of plugin. The set is extended by the maintainers as the shell gains capabilities.",
       "enum": ["quickshell", "kwineffect", "theme"]
     },
+    "category": {
+      "description": "User-facing category the store groups and filters by.",
+      "enum": ["appearance", "widgets", "utilities", "fun"]
+    },
     "author": {
       "description": "Plugin author. Either a name string or an object with optional contact info.",
       "oneOf": [
@@ -203,6 +207,61 @@
         }
       }
     },
+    "capabilities": {
+      "type": "array",
+      "description": "What the plugin can reach. A capability the shell knows is granted once the person consents; one it does not know is withheld and named on the plugin's page. A plugin that declares none is shown as having full access, which is not a compliment.",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9]*(:[a-z0-9]+)*$"
+      }
+    },
+    "menuItems": {
+      "type": "array",
+      "description": "Entries this plugin adds to the desktop right-click menu and the launcher. Each names a function on the plugin's root item, which the shell calls when the entry is chosen.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "action"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unique within the plugin."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the entry says: a verb phrase in title case, no leading article, a trailing ... when choosing it opens a dialog."
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Name of the function on the plugin's root item the shell calls."
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Material Symbols ligature name."
+          },
+          "target": {
+            "type": "string",
+            "enum": ["desktop", "launcher", "both"],
+            "default": "desktop"
+          },
+          "keywords": {
+            "type": "array",
+            "description": "Extra words the launcher matches on, besides the label.",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
     "settings": {
       "type": "array",
       "description": "User-configurable settings offered by the shell for this plugin.",
@@ -220,6 +279,22 @@
             "type": "string",
             "minLength": 1,
             "description": "Label shown next to the control."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 140,
+            "description": "One sentence under the label saying what the setting changes or what happens when it is off."
+          },
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Heading this setting is listed under. Settings that name the same group are shown together, in declaration order. Omit it for a single ungrouped list."
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Material Symbols ligature name shown beside the setting, e.g. snowing."
           },
           "type": {
             "type": "string",

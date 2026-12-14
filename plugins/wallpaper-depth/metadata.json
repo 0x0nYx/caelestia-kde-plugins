@@ -8,14 +8,22 @@
     "detail.jpg",
     "panel.jpg"
   ],
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "quickshell",
+  "category": "appearance",
   "ui": "main.qml",
   "author": {
     "name": "Solanaceae",
     "url": "https://github.com/0xSolanaceae"
   },
   "license": "MIT",
+  "capabilities": [
+    "bar",
+    "background",
+    "process",
+    "files:read",
+    "files:write"
+  ],
   "keywords": [
     "wallpaper",
     "desktop",
@@ -49,13 +57,19 @@
       "id": "auto_generate",
       "label": "Generate automatically",
       "type": "toggle",
-      "default": true
+      "default": true,
+      "description": "Builds a depth map whenever the wallpaper changes.",
+      "group": "Generation",
+      "icon": "auto_awesome"
     },
     {
       "id": "auto_threshold",
       "label": "Automatic threshold",
       "type": "toggle",
-      "default": true
+      "default": true,
+      "description": "Picks the foreground threshold itself instead of using the value below.",
+      "group": "Generation",
+      "icon": "tune"
     },
     {
       "id": "threshold",
@@ -64,7 +78,10 @@
       "default": 30,
       "min": 0,
       "max": 100,
-      "step": 1
+      "step": 1,
+      "description": "Where the foreground is cut from the background, when the threshold is not automatic.",
+      "group": "Generation",
+      "icon": "contrast"
     },
     {
       "id": "feather",
@@ -73,7 +90,10 @@
       "default": 8,
       "min": 0,
       "max": 50,
-      "step": 1
+      "step": 1,
+      "description": "How softly the foreground edge fades into the wallpaper.",
+      "group": "Appearance",
+      "icon": "blur_on"
     }
   ]
 }

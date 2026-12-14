@@ -7,14 +7,38 @@
   "screenshots": [
     "image1.png"
   ],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "quickshell",
+  "category": "utilities",
   "ui": "main.qml",
   "author": {
     "name": "Sliver10",
     "url": "https://github.com/Sliver10"
   },
   "license": "GPL-3.0-or-later",
+  "capabilities": [
+    "bar",
+    "process",
+    "clipboard",
+    "files:read",
+    "menu"
+  ],
+  "menuItems": [
+    {
+      "id": "open-authenticator",
+      "label": "Open Authenticator Codes",
+      "icon": "key",
+      "target": "both",
+      "keywords": [
+        "proton",
+        "otp",
+        "2fa",
+        "authenticator",
+        "codes"
+      ],
+      "action": "requestToggle"
+    }
+  ],
   "keywords": [
     "2fa",
     "totp",

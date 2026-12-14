@@ -84,6 +84,14 @@ FORBIDDEN_EXTENSIONS = {
 # Images are fine (icons / screenshots).
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif"}
 
+# What the shell understands today. A capability outside this list is not an error: the shell
+# loads the plugin and withholds the capability, so a manifest written for a newer shell still
+# installs. The warning is for the author, who cannot know which one this shell has not learned.
+KNOWN_CAPABILITIES = {
+    "process", "files:read", "files:write", "network", "session", "clipboard",
+    "notify", "theme", "bar", "background", "menu",
+}
+
 # Directory names conventionally used for icon / screenshot assets. An icon or
 # screenshot path whose first component is a near-miss of one of these (e.g.
 # 'asstes' for 'assets') is almost certainly a typo.
@@ -328,6 +336,28 @@ def validate_plugin(plugin_dir, schema, warnings):
             comp = widget.get("component")
             if comp:
                 problems.extend(check_referenced_file(plugin_dir, plugin_id, f"backgroundWidgets[{idx}].component", comp))
+
+    for capability in meta.get("capabilities", []) or []:
+        if capability not in KNOWN_CAPABILITIES:
+            warnings.append(
+                f"plugin '{plugin_id}' declares capability {capability!r}, "
+                "which this shell does not know; it will be withheld"
+            )
+
+    seen_menu_ids = set()
+    for idx, entry in enumerate(meta.get("menuItems", []) or []):
+        if not isinstance(entry, dict):
+            continue
+        mid = entry.get("id")
+        if mid:
+            if mid in seen_menu_ids:
+                problems.append(f"plugin '{plugin_id}': duplicate menu item id {mid!r}")
+            seen_menu_ids.add(mid)
+        label = entry.get("label")
+        if isinstance(label, str) and label != label.strip():
+            problems.append(
+                f"plugin '{plugin_id}': menu item {mid!r} label has surrounding whitespace"
+            )
 
     seen_setting_ids = set()
     for idx, setting in enumerate(meta.get("settings", []) or []):

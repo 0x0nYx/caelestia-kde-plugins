@@ -14,7 +14,7 @@ QtObject {
 
     readonly property int pollInterval: 4000
 
-    Process {
+    property Process status: Process {
         id: status
 
         command: ["gamemoded", "-s"]
@@ -35,7 +35,7 @@ QtObject {
         }
     }
 
-    Timer {
+    property Timer poll: Timer {
         id: poll
 
         interval: root.pollInterval

@@ -2,9 +2,13 @@
   "id": "controller-battery-bar",
   "name": "Controller Battery Bar",
   "description": "Peripheral battery as an icon in the bar: the glyph is the device and only the charged part is painted, so a half-drawn controller reads as half a battery. Hovering says which device it is and how much is left; clicking opens a popout with its state, energy, draw, health and MAC address. It hides itself when nothing with a battery is connected, and stays visible while playing fullscreen games.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "license": "MIT",
+  "capabilities": [
+    "bar"
+  ],
   "type": "quickshell",
+  "category": "widgets",
   "icon": "sports_esports",
   "keywords": [
     "controller",
@@ -26,13 +30,17 @@
       "id": "showAllPeripherals",
       "label": "Also list mice, keyboards and headsets",
       "type": "toggle",
-      "default": false
+      "default": false,
+      "description": "Shows a ring for mice, keyboards, headsets and other battery-powered peripherals as well as controllers.",
+      "icon": "devices"
     },
     {
       "id": "iconPerDevice",
       "label": "One icon per device",
       "type": "toggle",
-      "default": false
+      "default": false,
+      "description": "Gives every device its own glyph instead of one glyph per kind.",
+      "icon": "category"
     }
   ],
   "barWidgets": [

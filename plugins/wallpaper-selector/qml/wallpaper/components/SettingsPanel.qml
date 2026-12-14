@@ -167,7 +167,7 @@ Item {
                 }
                 
                 // --- General ---
-                Common.SectionHeader { text: "General"; first: false }
+                SectionHeader { Layout.fillWidth: true; title: "General" }
                 
                 Common.SelectRow {
                     label: "Display Mode"
@@ -210,7 +210,7 @@ Item {
                 }
                 
                 // --- Slice Settings ---
-                Common.SectionHeader { text: "Slice Mode" }
+                SectionHeader { Layout.fillWidth: true; title: "Slice Mode" }
                 
                 SettingsStepper {
                     label: "Inactive Width"
@@ -251,7 +251,7 @@ Item {
                 }
                 
                 // --- Hex Settings ---
-                Common.SectionHeader { text: "Hex Mode" }
+                SectionHeader { Layout.fillWidth: true; title: "Hex Mode" }
                 
                 SettingsStepper {
                     label: "Hex Radius"
@@ -286,7 +286,7 @@ Item {
                 }
                 
                 // --- Grid Settings ---
-                Common.SectionHeader { text: "Grid Mode" }
+                SectionHeader { Layout.fillWidth: true; title: "Grid Mode" }
                 
                 SettingsStepper {
                     label: "No. of Columns"

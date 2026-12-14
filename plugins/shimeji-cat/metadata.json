@@ -3,9 +3,9 @@
   "name": "Shimeji Cat",
   "description": "A little cat that lives on your desktop, wanders around, sits on the taskbar, and can be picked up and tossed with the mouse.",
   "icon": "icon.png",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "quickshell",
-  "restart": true,
+  "category": "fun",
   "backgroundWidgets": [
     {
       "id": "shimeji-cat",
@@ -21,7 +21,9 @@
       "default": 1,
       "min": 1,
       "max": 10,
-      "step": 1
+      "step": 1,
+      "description": "How many cats wander the desktop at once.",
+      "icon": "pets"
     }
   ],
   "author": {
@@ -29,6 +31,9 @@
     "url": "https://github.com/0xSolanaceae"
   },
   "license": "GPL-3.0-or-later",
+  "capabilities": [
+    "background"
+  ],
   "keywords": [
     "shimeji",
     "cat",
