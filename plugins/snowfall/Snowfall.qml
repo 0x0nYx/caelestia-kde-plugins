@@ -167,5 +167,6 @@ Item {
         drifts: snowDrifts
         garland: garlandLights
         bankDepth: root.bankDepth
+        desktop: root.screen && typeof DesktopLayout !== "undefined" ? DesktopLayout.controllerFor(root.screen.name) : null
     }
 }

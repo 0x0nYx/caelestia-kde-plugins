@@ -10,6 +10,7 @@ MouseArea {
     required property Drifts drifts
     required property Garland garland
     required property real bankDepth
+    property var desktop: null
 
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton
@@ -102,6 +103,13 @@ MouseArea {
     }
     onExited: root.snow.pointerActive = false
     onPressed: mouse => {
+        if (root.desktop) {
+            const point = root.desktop.mapFromItem(root, mouse.x, mouse.y);
+            if (root.desktop.iconAt(point.x, point.y)) {
+                mouse.accepted = false;
+                return;
+            }
+        }
         root.previousX = mouse.x;
         root.previousY = mouse.y;
         if (root.garland.visible && mouse.y >= root.garland.y && mouse.y <= root.garland.y + root.garland.height
