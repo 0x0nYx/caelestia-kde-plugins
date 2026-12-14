@@ -1,7 +1,7 @@
 {
   "format": "caelestia-plugin-index",
   "version": 1,
-  "generated": "2026-12-13T23:22:09Z",
+  "generated": "2026-12-14T00:22:35Z",
   "plugins": [
     {
       "id": "caelestia-assistant",
@@ -248,7 +248,7 @@
       "name": "Snowfall",
       "description": "A winter scene over the desktop with snow, frost and lights. Optionally follow local weather or play with the scene.",
       "icon": "icon.svg",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "type": "quickshell",
       "author": {
         "name": "0xSolanaceae",
