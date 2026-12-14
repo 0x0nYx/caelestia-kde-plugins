@@ -40,8 +40,27 @@ Validated against [`schemas/plugin.schema.json`](../schemas/plugin.schema.json) 
 | `barWidgets` | no | array of object | Taskbar widgets registered by this plugin (`[{ id, component, [name], [icon], [defaultZone], [popout], [available], [unavailableText] }]`). |
 | `backgroundWidgets` | no | array of object | Desktop background widgets registered by this plugin (`[{ id, component, [name], [z] }]`). |
 | `settings` | no | array of object | User-configurable settings shown in the shell Plugins page (`[{ id, label, type, [description], [group], [icon], [default], [options], [min], [max], [step], [placeholder] }]`). |
+| `capabilities` | no | array of string | What the plugin can reach, from the vocabulary in [Capabilities](#capabilities). A capability the shell knows is offered to the person enabling the plugin; one it does not know is withheld, so a plugin written for a newer shell still installs. A plugin that declares none is shown as having full access. |
+| `menuItems` | no | array of object | Entries the plugin adds to the desktop right-click menu and the launcher (`[{ id, label, action, [icon], [target], [keywords] }]`). `action` names a function on the plugin's root item; `target` is `desktop` (default), `launcher` or `both`. Requires the `menu` capability. |
 | `deprecated` | no | boolean | `true` = keep serving existing installs, stop recommending. |
 | `replacement` | no | string | Plugin id replacing this one (used with `deprecated`). |
+
+### Capabilities
+
+| Capability | What it allows |
+| --- | --- |
+| `process` | run a command or open an application |
+| `files:read` | read a file outside the plugin's own folder |
+| `files:write` | write outside the plugin's own folder |
+| `network` | make a network request |
+| `session` | lock, log out, suspend, restart |
+| `clipboard` | read the clipboard, or write to it |
+| `notify` | post a notification |
+| `theme` | change colours, the wallpaper, or the scheme |
+| `bar` | add a bar widget |
+| `background` | add a desktop widget |
+| `menu` | add a menu entry |
+
 
 ## Index (`index.json`)
 
