@@ -9,6 +9,7 @@
   ],
   "version": "1.0.1",
   "type": "quickshell",
+  "category": "utilities",
   "ui": "main.qml",
   "author": {
     "name": "Sliver10",

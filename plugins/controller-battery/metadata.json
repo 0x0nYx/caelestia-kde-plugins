@@ -12,6 +12,7 @@
     "background"
   ],
   "type": "quickshell",
+  "category": "widgets",
   "keywords": [
     "controller",
     "battery",

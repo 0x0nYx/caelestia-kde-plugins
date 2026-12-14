@@ -5,6 +5,7 @@
   "icon": "gamepad",
   "version": "1.0.2",
   "type": "quickshell",
+  "category": "widgets",
   "author": {
     "name": "Amnesia1000",
     "url": "https://github.com/Amnesia1000"

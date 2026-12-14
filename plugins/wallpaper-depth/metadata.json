@@ -10,6 +10,7 @@
   ],
   "version": "1.0.2",
   "type": "quickshell",
+  "category": "appearance",
   "ui": "main.qml",
   "author": {
     "name": "Solanaceae",

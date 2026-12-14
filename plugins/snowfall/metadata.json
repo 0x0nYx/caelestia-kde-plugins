@@ -5,6 +5,7 @@
   "icon": "icon.svg",
   "version": "1.0.2",
   "type": "quickshell",
+  "category": "appearance",
   "author": {
     "name": "0xSolanaceae",
     "url": "https://github.com/0xSolanaceae"

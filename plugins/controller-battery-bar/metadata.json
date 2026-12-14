@@ -8,6 +8,7 @@
     "bar"
   ],
   "type": "quickshell",
+  "category": "widgets",
   "icon": "sports_esports",
   "keywords": [
     "controller",

@@ -6,6 +6,7 @@
   "mediaurl": "demo.mp4",
   "version": "1.0.2",
   "type": "quickshell",
+  "category": "appearance",
   "author": {
     "name": "ladybug-me",
     "url": "https://github.com/ladybug-me"

@@ -4,6 +4,7 @@
   "description": "KWin effect that replaces the system cursor with an animated HTML/CSS/JS cursor rendered by Ultralight. Press Meta+Ctrl+C to open its settings.",
   "version": "1.1.1",
   "type": "kwineffect",
+  "category": "appearance",
   "author": {
     "name": "LuYishan-4",
     "url": "https://github.com/LuYishan-4"

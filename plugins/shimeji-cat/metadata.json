@@ -5,6 +5,7 @@
   "icon": "icon.png",
   "version": "1.0.3",
   "type": "quickshell",
+  "category": "fun",
   "backgroundWidgets": [
     {
       "id": "shimeji-cat",
