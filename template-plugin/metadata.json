@@ -15,5 +15,28 @@
   "keywords": ["template", "example"],
   "shell-compat": {
     "min": "2.3"
-  }
+  },
+  "settings": [
+    {
+      "id": "enabled",
+      "label": "Show the widget",
+      "description": "Off hides it from the bar without removing it.",
+      "group": "General",
+      "icon": "visibility",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "id": "size",
+      "label": "Icon size",
+      "description": "Pixel size of the icon in the bar.",
+      "group": "Appearance",
+      "icon": "photo_size_select_large",
+      "type": "number",
+      "default": 16,
+      "min": 8,
+      "max": 32,
+      "step": 2
+    }
+  ]
 }

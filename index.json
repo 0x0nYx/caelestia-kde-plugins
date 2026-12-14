@@ -1,7 +1,11 @@
 {
   "format": "caelestia-plugin-index",
   "version": 1,
-  "generated": "2026-12-14T00:22:35Z",
+  "generated": "2026-12-14T05:42:54Z",
+  "maintainers": [
+    "0xsolanaceae",
+    "ladybug-me"
+  ],
   "plugins": [
     {
       "id": "caelestia-assistant",
@@ -25,7 +29,8 @@
         "offline"
       ],
       "homepage": "https://github.com/caelestia-kde/caelestia",
-      "repository": "https://github.com/0x0nYx/caelestia-assistant"
+      "repository": "https://github.com/0x0nYx/caelestia-assistant",
+      "official": false
     },
     {
       "id": "controller-battery",
@@ -75,7 +80,8 @@
           "component": "DesktopWidget.qml",
           "z": 4
         }
-      ]
+      ],
+      "official": false
     },
     {
       "id": "controller-battery-bar",
@@ -124,7 +130,8 @@
           "component": "BarWidget.qml",
           "popout": "Popout.qml"
         }
-      ]
+      ],
+      "official": false
     },
     {
       "id": "gamemode-indicator",
@@ -157,7 +164,8 @@
           "defaultZone": "right",
           "component": "GameModeIcon.qml"
         }
-      ]
+      ],
+      "official": false
     },
     {
       "id": "proton-authenticator",
@@ -197,7 +205,8 @@
           "component": "BarWidget.qml",
           "popout": "Popout.qml"
         }
-      ]
+      ],
+      "official": false
     },
     {
       "id": "shimeji-cat",
@@ -240,7 +249,8 @@
       ],
       "shell-compat": {
         "min": "2.3"
-      }
+      },
+      "official": true
     },
     {
       "id": "snowfall",
@@ -355,7 +365,8 @@
           "type": "toggle",
           "default": false
         }
-      ]
+      ],
+      "official": true
     },
     {
       "id": "wallpaper-depth",
@@ -435,7 +446,8 @@
           "max": 50,
           "step": 1
         }
-      ]
+      ],
+      "official": true
     },
     {
       "id": "wallpaper-selector",
@@ -459,7 +471,8 @@
       ],
       "shell-compat": {
         "min": "2.3"
-      }
+      },
+      "official": true
     },
     {
       "id": "web-cursor",
@@ -488,7 +501,8 @@
       "kwineffect": {
         "kpluginId": "ultralightwebcursor"
       },
-      "ui": "main.qml"
+      "ui": "main.qml",
+      "official": false
     }
   ]
 }

@@ -14,7 +14,8 @@ Thanks for contributing! This store is the official community appstore for the C
 1. Fork this repository and clone your fork.
 2. Copy `template-plugin/` to `plugins/<id>/`.
 3. Fill in `metadata.json`. Required fields: `id`, `name`, `description`, `version`, `type`, `author`, `license`. See [`schemas/plugin.schema.json`](schemas/plugin.schema.json).
-   - use `restart` if your plugin needs a shell restart after installation.
+   - use `restart` only if your plugin needs a shell restart after installation. Turning it off and on again in the Plugins page is live and never restart-bound.
+   - if you offer `settings`, give each one a `description` saying what it changes or what happens when it is off, and a `group` if the plugin has more than a handful. The shell renders them under that heading, with the description as a second line.
 4. Add a `LICENSE` file for your plugin (see [Licensing](#licensing)).
 5. Add your plugin content. Type-specific requirements:
    - `quickshell` - at least one `.qml` file.
@@ -96,3 +97,7 @@ Entries suppress hard errors for exactly those paths and lines; soft warnings st
 - Any `caelestia-audit: allow-*` opt-outs in the diff are justified.
 - For updates: the version was bumped with semver.
 - For deprecations: `replacement` points at a real plugin.
+
+## Official plugins
+
+The store publishes an `official` flag per plugin in `index.json`: `true` when the manifest author is one of the handles in [`CODEOWNERS`](CODEOWNERS). The shell shows that as a badge so people can tell a maintainer's plugin from a contributor's. It is provenance, not a safety rating - an official plugin still declares exactly the capabilities it uses, and the shell shows those separately.
