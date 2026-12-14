@@ -55,30 +55,13 @@ QtObject {
         return root.iconRules.find(r => r.match.test(id)) ?? null;
     }
 
-    function kindFor(d: var): string {
-        if (!d)
-            return "other";
-        if (d.type === UPowerDeviceType.GamingInput)
-            return "controller";
-        if (d.type === UPowerDeviceType.Mouse)
-            return "mouse";
-        if (d.type === UPowerDeviceType.Keyboard)
-            return "keyboard";
-        if (d.type === UPowerDeviceType.Headset)
-            return "headset";
-        if (d.type === UPowerDeviceType.Touchpad)
-            return "touchpad";
-        if (d.type === UPowerDeviceType.Phone)
-            return "phone";
-        if (d.type === UPowerDeviceType.Wearable)
-            return "watch";
-
-        const id = root.idFor(d).toLowerCase();
+    // Name-only classification; also used to correct UPower's input-device guess.
+    function kindByName(id: string): string {
         if (/controller|gamepad|joystick|dualsense|dualshock|xbox|steam/.test(id))
             return "controller";
         if (/headset|headphone|earbud|airpod|buds\b|arctis|hyperx|wh-1000|wh1000/.test(id))
             return "headset";
-        if (/keyboard|keychron|nuphy/.test(id))
+        if (/keyboard|keychron|nuphy|mx keys|\bk\d{3}\b/.test(id))
             return "keyboard";
         if (/mouse|mx master|mx anywhere|deathadder|basilisk|naga|g pro/.test(id))
             return "mouse";
@@ -89,6 +72,30 @@ QtObject {
         if (/watch|wearable|band/.test(id))
             return "watch";
         return "other";
+    }
+
+    function kindFor(d: var): string {
+        if (!d)
+            return "other";
+        const byName = root.kindByName(root.idFor(d).toLowerCase());
+
+        switch (d.type) {
+        case UPowerDeviceType.GamingInput: return "controller";
+        case UPowerDeviceType.Headset:     return "headset";
+        case UPowerDeviceType.Phone:       return "phone";
+        case UPowerDeviceType.Wearable:    return "watch";
+        // UPower guesses these three from the sibling input nodes, and a device
+        // with keys and a pointer has both flags. The model name wins if it says
+        // which of the three it is.
+        case UPowerDeviceType.Mouse:
+        case UPowerDeviceType.Keyboard:
+        case UPowerDeviceType.Touchpad:
+            if (byName === "keyboard" || byName === "mouse" || byName === "touchpad")
+                return byName;
+            return d.type === UPowerDeviceType.Mouse ? "mouse"
+                : d.type === UPowerDeviceType.Keyboard ? "keyboard" : "touchpad";
+        }
+        return byName;
     }
 
     function metaFor(d: var): var {
@@ -122,9 +129,15 @@ QtObject {
         return d.state === UPowerDeviceState.Charging || d.state === UPowerDeviceState.PendingCharge;
     }
 
-    // A docked device is not charging but is still plugged in.
+    // "fully-charged" means "on its dock" only for devices that charge there. A
+    // keyboard or mouse on disposable cells reports it while running on fresh
+    // batteries.
+    readonly property var dockingKinds: ["controller", "headset", "phone", "watch"]
+
     function pluggedInFor(d: var): bool {
-        return root.chargingFor(d) || d.state === UPowerDeviceState.FullyCharged;
+        if (root.chargingFor(d))
+            return true;
+        return d.state === UPowerDeviceState.FullyCharged && root.dockingKinds.includes(root.kindFor(d));
     }
 
     // The devices to draw. Controllers are what the widget is for; the rest are
