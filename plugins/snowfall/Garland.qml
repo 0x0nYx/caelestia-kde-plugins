@@ -5,11 +5,11 @@ import QtQuick
 Item {
     id: root
 
-    property string cordColour: "#dfe6f2"
+    property string cordColor: "#dfe6f2"
     property bool active: true
     property bool animated: true
-    readonly property var bulbColours: ["#ff6b5e", "#ffc94d", "#6ee7a8", "#7ec8f2"]
-    readonly property var colourPattern: [0, 1, 2, 3, 1, 0, 3, 2, 1, 3, 0, 2]
+    readonly property var bulbColors: ["#ff6b5e", "#ffc94d", "#6ee7a8", "#7ec8f2"]
+    readonly property var colorPattern: [0, 1, 2, 3, 1, 0, 3, 2, 1, 3, 0, 2]
     readonly property var sagPattern: [0.78, 1, 0.87, 0.94, 0.72, 0.96, 0.83]
     readonly property var offsetPattern: [-0.12, 0.08, -0.05, 0.13, -0.09, 0.04, 0.11]
     property var bulbStates: ({})
@@ -50,8 +50,8 @@ Item {
 
         anchors.fill: parent
 
-        property string penColour: root.cordColour
-        onPenColourChanged: cord.requestPaint()
+        property string penColor: root.cordColor
+        onPenColorChanged: cord.requestPaint()
         onWidthChanged: cord.requestPaint()
         onHeightChanged: cord.requestPaint()
 
@@ -59,7 +59,7 @@ Item {
             const ctx = cord.getContext("2d");
             ctx.clearRect(0, 0, cord.width, cord.height);
             ctx.globalAlpha = 0.55;
-            ctx.strokeStyle = cord.penColour;
+            ctx.strokeStyle = cord.penColor;
             ctx.lineWidth = 1.6;
             ctx.lineCap = "round";
             ctx.beginPath();
@@ -74,7 +74,7 @@ Item {
             ctx.arc(root.endInset, root.cordTop, 2, 0, Math.PI * 2);
             ctx.moveTo(root.width - root.endInset + 2, root.cordTop);
             ctx.arc(root.width - root.endInset, root.cordTop, 2, 0, Math.PI * 2);
-            ctx.fillStyle = cord.penColour;
+            ctx.fillStyle = cord.penColor;
             ctx.fill();
         }
     }
@@ -89,9 +89,9 @@ Item {
             required property int index
 
             objectName: "garlandBulb" + index
-            readonly property color colour: root.bulbColours[root.colourPattern[index % root.colourPattern.length]]
+            readonly property color bulbColor: root.bulbColors[root.colorPattern[index % root.colorPattern.length]]
             readonly property bool lit: root.bulbStates[index] !== false
-            property real twinkle: 0.6
+            property real twinkle: 0.58
             readonly property real brightness: root.animated && root.active ? twinkle : 0.8
 
             x: root.endInset + (index + 0.5) * root.spacing + root.spanOffset(index) / 2 - width / 2
@@ -104,17 +104,21 @@ Item {
                 loops: Animation.Infinite
                 running: root.active && root.animated
 
+                PauseAnimation {
+                    duration: (bulb.index * 271) % 1500
+                }
+
                 NumberAnimation {
-                    from: 0.3
-                    to: 1
-                    duration: 900 + (bulb.index * 137) % 900
+                    from: 0.58
+                    to: 0.95
+                    duration: 1800 + (bulb.index * 431) % 1600
                     easing.type: Easing.InOutSine
                 }
 
                 NumberAnimation {
-                    from: 1
-                    to: 0.3
-                    duration: 1200 + (bulb.index * 211) % 1200
+                    from: 0.95
+                    to: 0.58
+                    duration: 2400 + (bulb.index * 617) % 2200
                     easing.type: Easing.InOutSine
                 }
             }
@@ -123,7 +127,7 @@ Item {
                 width: 1.2
                 height: root.wireHeight
                 anchors.horizontalCenter: parent.horizontalCenter
-                color: root.cordColour
+                color: root.cordColor
                 opacity: 0.55
             }
 
@@ -135,7 +139,7 @@ Item {
                 height: width
                 radius: width / 2
                 anchors.horizontalCenter: parent.horizontalCenter
-                color: bulb.colour
+                color: bulb.bulbColor
                 opacity: bulb.lit ? 0.06 + 0.16 * bulb.brightness : 0
             }
 
@@ -146,7 +150,7 @@ Item {
                 height: root.bulbSize * 0.55
                 radius: width * 0.25
                 anchors.horizontalCenter: parent.horizontalCenter
-                color: root.cordColour
+                color: root.cordColor
                 opacity: 0.8
             }
 
@@ -156,7 +160,7 @@ Item {
                 height: root.bulbSize * 1.2
                 radius: width / 2
                 anchors.centerIn: glow
-                color: bulb.colour
+                color: bulb.bulbColor
                 opacity: bulb.lit ? 0.55 + 0.45 * bulb.brightness : 0.15
             }
         }

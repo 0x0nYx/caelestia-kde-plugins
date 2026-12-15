@@ -327,6 +327,11 @@
           "placeholder": {
             "type": "string",
             "description": "Placeholder text for text type."
+          },
+          "enabledWhen": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID of another toggle that must be on to enable this setting."
           }
         }
       }

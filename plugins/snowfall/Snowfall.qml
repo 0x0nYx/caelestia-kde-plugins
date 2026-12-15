@@ -31,6 +31,17 @@ Item {
         property bool twinkleLights: true
         property bool weatherOnly: false
         property bool playMode: false
+        property bool sceneInteractions: false
+        property bool interactionsMigrated: false
+        property bool fox: true
+    }
+
+    Component.onCompleted: {
+        if (!cfg.interactionsMigrated) {
+            if (cfg.value("sceneInteractions", "__missing__") === "__missing__")
+                cfg.sceneInteractions = cfg.playMode;
+            cfg.interactionsMigrated = true;
+        }
     }
 
     BankProgress {
@@ -40,20 +51,32 @@ Item {
 
     readonly property bool painting: root.visible && cfg.enabled && root.width > 0 && root.height > 0
     readonly property bool showSnow: !cfg.weatherOnly || SnowWeather.showSnow(true, Weather.hasWeather, Weather.cc ? Weather.cc.weatherCode : -1)
-    readonly property var inputRegions: cfg.playMode && root.painting ? [playRegion] : []
+    readonly property var inputRegions: {
+        const regions = [];
+        if (root.painting && (cfg.sceneInteractions || (cfg.playMode && snowDrifts.visible)))
+            regions.push(playRegion);
+        if (root.painting && cfg.fox)
+            regions.push(foxRegion);
+        return regions;
+    }
 
     Region {
         id: playRegion
         item: playArea
     }
 
+    Region {
+        id: foxRegion
+        item: winterFox
+    }
+
     visible: cfg.enabled
 
 
     readonly property string flakeHex: cfg.tint === "Icy blue" ? "#cde9ff" : root.lightTheme ? "#e9f2fc" : "#ffffff"
-    readonly property string bankColour: root.lightTheme ? "#f7fbff" : root.flakeHex
-    readonly property color frostColour: root.lightTheme ? Qt.rgba(0.78, 0.88, 1, 0.55) : Qt.rgba(0.86, 0.94, 1, 0.2)
-    readonly property string cordColour: root.lightTheme ? "#5b6472" : "#dfe6f2"
+    readonly property string bankColor: root.lightTheme ? "#f7fbff" : root.flakeHex
+    readonly property color frostColor: root.lightTheme ? Qt.rgba(0.78, 0.88, 1, 0.55) : Qt.rgba(0.86, 0.94, 1, 0.2)
+    readonly property string cordColor: root.lightTheme ? "#5b6472" : "#dfe6f2"
     readonly property bool lightTheme: {
         const surface = Colours.palette.m3surfaceContainer;
         return 0.2126 * surface.r + 0.7152 * surface.g + 0.0722 * surface.b > 0.5;
@@ -85,7 +108,7 @@ Item {
         anchors.fill: parent
         visible: cfg.frost
         edgeDepth: root.edgeDepth
-        tint: root.frostColour
+        tint: root.frostColor
     }
 
     Drifts {
@@ -100,7 +123,7 @@ Item {
         visible: cfg.drifts && root.showSnow
         active: cfg.drifts && root.showSnow && root.painting
         bottomDepth: root.bankDepth
-        snowColour: root.bankColour
+        snowColor: root.bankColor
         onProgressChanged: if (bankProgress.screenName !== "" && bankProgress.progress !== progress) bankProgress.progress = progress
         Connections {
             target: bankProgress
@@ -123,8 +146,8 @@ Item {
         height: garlandLights.implicitHeight
         visible: cfg.lights
         active: cfg.lights && root.painting
-        animated: cfg.twinkleLights
-        cordColour: root.cordColour
+        animated: cfg.twinkleLights && Tokens.anim.enabled
+        cordColor: root.cordColor
     }
 
     SnowParticles {
@@ -136,6 +159,9 @@ Item {
         tint: root.flakeHex
         visible: root.showSnow
         active: root.painting && root.showSnow
+        foxActive: winterFox.visible && root.showSnow
+        foxX: winterFox.x + winterFox.width / 2
+        foxY: winterFox.y + winterFox.height / 2
     }
 
     MouseArea {
@@ -148,10 +174,16 @@ Item {
         enabled: !!root.barWindow && !!root.barWrapper.parent && !root.barWrapper.parent.capturesDismissClick
             && cfg.playMode && root.painting && snowDrifts.visible
 
-        onPressed: mouse => snowDrifts.digAt(mouse.x)
+        property real previousX: 0
+        onPressed: mouse => {
+            previousX = mouse.x;
+            snowDrifts.digAt(mouse.x);
+        }
         onPositionChanged: mouse => {
-            if (pressed)
-                snowDrifts.digAt(mouse.x);
+            if (pressed) {
+                snowDrifts.digBetween(previousX, mouse.x);
+                previousX = mouse.x;
+            }
         }
     }
 
@@ -161,12 +193,28 @@ Item {
         parent: root.background ? root.background.contentItem : root
         anchors.fill: parent
         z: 4095
-        enabled: cfg.playMode && root.painting
+        enabled: root.painting && (cfg.sceneInteractions || (cfg.playMode && snowDrifts.visible))
         snow: snowParticles
         frost: frostLayer
         drifts: snowDrifts
         garland: garlandLights
         bankDepth: root.bankDepth
         desktop: root.screen && typeof DesktopLayout !== "undefined" ? DesktopLayout.controllerFor(root.screen.name) : null
+        fox: winterFox
+        bankInteraction: cfg.playMode
+        sceneInteraction: cfg.sceneInteractions
+    }
+
+    Fox {
+        id: winterFox
+
+        parent: root.background ? root.background.contentItem : root
+        z: 4096
+        visible: cfg.fox && root.painting
+        motionEnabled: Tokens.anim.enabled
+        drifts: snowDrifts
+        bottomInset: root.bottomInset
+        desktop: playArea.desktop
+        onDisturbed: (x, strength, radius) => snowDrifts.disturb(x, strength, radius)
     }
 }

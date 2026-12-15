@@ -14,6 +14,9 @@ Item {
     property bool pointerActive: false
     property real pointerX: 0
     property real pointerY: 0
+    property bool foxActive: false
+    property real foxX: 0
+    property real foxY: 0
 
     ParticleSystem {
         id: particles
@@ -69,6 +72,20 @@ Item {
         pointX: width / 2
         pointY: height / 2
         strength: -80
+        affectedParameter: Attractor.Velocity
+        proportionalToDistance: Attractor.Constant
+    }
+
+    Attractor {
+        system: particles
+        enabled: root.active && root.foxActive
+        x: root.foxX - width / 2
+        y: root.foxY - height / 2
+        width: 110
+        height: 110
+        pointX: width / 2
+        pointY: height / 2
+        strength: -35
         affectedParameter: Attractor.Velocity
         proportionalToDistance: Attractor.Constant
     }
