@@ -1,7 +1,7 @@
 {
   "format": "caelestia-plugin-index",
   "version": 1,
-  "generated": "2026-12-15T01:16:41Z",
+  "generated": "2026-12-15T04:02:47Z",
   "maintainers": [
     "0xsolanaceae",
     "ladybug-me"
@@ -322,7 +322,7 @@
       "name": "Snowfall",
       "description": "A winter scene over the desktop with snow, frost and lights. Optionally follow local weather or play with the scene.",
       "icon": "icon.svg",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "type": "quickshell",
       "category": "appearance",
       "author": {
@@ -400,14 +400,14 @@
         },
         {
           "id": "tint",
-          "label": "Snow colour",
+          "label": "Snow color",
           "type": "enum",
           "default": "White",
           "options": [
             "White",
             "Icy blue"
           ],
-          "description": "Colour the flakes are drawn in.",
+          "description": "Color the flakes are drawn in.",
           "group": "Snow",
           "icon": "palette"
         },
@@ -452,22 +452,41 @@
           "label": "Snow only when it is snowing outside",
           "type": "toggle",
           "default": false,
-          "description": "Draws the scene only while the weather service reports snow.",
+          "description": "Shows falling snow and banks only when the weather service reports snow.",
           "group": "Weather",
           "icon": "cloud"
         },
         {
           "id": "playMode",
-          "label": "Play with the winter scene",
+          "label": "Mouse interactions with snow banks",
           "type": "toggle",
           "default": false,
-          "description": "Lets the pointer push the snow around.",
+          "enabledWhen": "drifts",
+          "description": "Drag or click to move the snow banks.",
           "group": "Scene",
           "icon": "touch_app"
+        },
+        {
+          "id": "sceneInteractions",
+          "label": "Other winter scene interactions",
+          "type": "toggle",
+          "default": false,
+          "description": "Interact with flakes, frost, lights, and the snow bank using the keyboard.",
+          "group": "Scene",
+          "icon": "gesture"
+        },
+        {
+          "id": "fox",
+          "label": "Show the winter fox",
+          "type": "toggle",
+          "default": true,
+          "description": "A playful fox explores the desktop and interacts with snow.",
+          "group": "Scene",
+          "icon": "pets"
         }
       ],
       "official": true,
-      "updated": "2026-12-14T20:15:12-05:00"
+      "updated": "2026-12-14T23:01:35-05:00"
     },
     {
       "id": "wallpaper-depth",
