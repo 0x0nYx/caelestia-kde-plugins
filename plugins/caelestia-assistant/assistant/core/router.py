@@ -64,6 +64,7 @@ from .lexicon import (
     DIRECTION_WORDS,
     SYNONYMS,
     camel_split,
+    damerau_levenshtein,
     levenshtein,
     ngram_similarity,
     stem,
@@ -544,7 +545,9 @@ _WORD_SPLIT_RE = re.compile(r"[a-z]+")
 def _typo_fix(text: str, vocab: Sequence[str], max_distance: int = 1) -> Tuple[str, List[str]]:
     """Bounded-edit-distance query correction against the indexed
     vocabulary. Distance is deliberately 1 (the dominant real-typo case,
-    "transparncy" -> "transparency") and words shorter than 5 characters
+    "transparncy" -> "transparency") and an adjacent swap ("soudns" ->
+    "sounds") counts as ONE edit (Damerau), not two — transposition is
+    the commonest typing error and plain Levenshtein could not see it. Words shorter than 5 characters
     are never touched — at distance 2 short garbage words start matching
     real vocabulary ("flurb" -> "blur") and the router would route pure
     noise. Only replaces a word when the correction is UNIQUE (ambiguous
@@ -561,13 +564,26 @@ def _typo_fix(text: str, vocab: Sequence[str], max_distance: int = 1) -> Tuple[s
         if word in vocab_set or stem(word) in vocab_set or len(word) <= 4:
             fixed.append(word)
             continue
+        # The index stores STEMS, so a typo'd plural ("soudns", "badegs")
+        # sits two edits from its target when measured raw but one edit
+        # from it once stemmed ("soudn" -> "sound"). Probe both forms; a
+        # probe must still be >= 5 chars so stemming can never shrink a
+        # word into the short-garbage zone the guard above protects.
+        probes = [word]
+        stemmed = stem(word)
+        if stemmed != word and len(stemmed) >= 5:
+            probes.append(stemmed)
         candidates: List[Tuple[int, str]] = []
         for cand in vocab:
-            if abs(len(cand) - len(word)) > max_distance:
-                continue
-            d = levenshtein(word, cand, cap=max_distance)
-            if d <= max_distance:
-                candidates.append((d, cand))
+            best_d = max_distance + 1
+            for probe in probes:
+                if abs(len(cand) - len(probe)) > max_distance:
+                    continue
+                d = damerau_levenshtein(probe, cand, cap=max_distance)
+                if d < best_d:
+                    best_d = d
+            if best_d <= max_distance:
+                candidates.append((best_d, cand))
         if len(candidates) == 1:
             best = candidates[0][1]
             evidence.append(f"typo: {word} -> {best} (edit distance {candidates[0][0]})")

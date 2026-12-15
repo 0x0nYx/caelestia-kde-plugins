@@ -178,6 +178,93 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(len(restored.turns), len(state.turns))
         self.assertEqual(restored.last_surfaces, state.last_surfaces)
 
+    def test_pending_question_context_survives_a_bridge_round_trip(self):
+        # The QML bridge hands the session back and forth as a dict every
+        # turn. The request an open question is ABOUT must travel with it,
+        # or "the second one" is routed from the bare surface words and the
+        # user's own direction ("smaller") is silently dropped.
+        direct = SessionState()
+        session_turn("make notifications smaller", direct)
+        self.assertTrue(direct.pending_candidates)
+        self.assertEqual(direct.pending_resolved_text, "make notifications smaller")
+
+        restored = SessionState.from_dict(direct.to_dict())
+        self.assertEqual(restored.pending_resolved_text, direct.pending_resolved_text)
+
+        a = session_turn("the second one", direct)
+        b = session_turn("the second one", restored)
+        self.assertEqual(a.mode, "answer")
+        self.assertEqual(b.resolved_text, a.resolved_text)
+        self.assertIn("smaller", b.resolved_text)
+
+    def test_naming_the_distinguishing_word_answers_the_question(self):
+        # the curated atoms of setMaxVolume are "volume services": the word
+        # that actually tells the candidates apart ("max") lives only in the
+        # setting's own name
+        state = SessionState()
+        session_turn("change the volume", state)
+        self.assertIn("setMaxVolume", state.pending_candidates)
+        res = session_turn("the max one", state)
+        self.assertEqual(res.mode, "answer")
+        self.assertEqual(res.chosen_surface, "setMaxVolume")
+
+    def test_non_discriminating_word_stays_a_question(self):
+        state = SessionState()
+        session_turn("change the volume", state)
+        res = session_turn("volume", state)  # every candidate has it
+        self.assertNotEqual(res.mode, "answer")
+
+    def test_repeat_follow_up_keeps_the_direction(self):
+        # "more" alone is direction +1 to the router; after "thinner" it
+        # must mean thinner-still, never bigger
+        state = SessionState()
+        session_turn("make the bar thinner", state)
+        state = SessionState.from_dict(state.to_dict())
+        res = session_turn("a bit more", state)
+        self.assertIn("thinner", res.resolved_text)
+        self.assertNotIn("more", res.resolved_text.split())
+        self.assertEqual(res.route.candidates[0].surface, "setBarScale")
+        again = session_turn("even more", state)  # chains off the resolved text
+        self.assertIn("thinner", again.resolved_text)
+
+    def test_repeat_without_an_earlier_action_is_not_guessed(self):
+        state = SessionState()
+        self.assertEqual(session_turn("more", state).resolved_text, "more")
+        session_turn("hide the clock", state)  # a bool action, no direction
+        self.assertEqual(session_turn("a bit more", state).resolved_text, "a bit more")
+
+    def test_coordination_reuses_the_last_action_on_a_new_noun(self):
+        state = SessionState()
+        session_turn("make the bar thinner", state)
+        res = session_turn("and the dock too", state)
+        self.assertEqual(res.resolved_text, "dock thinner")
+        self.assertEqual(res.route.candidates[0].surface, "setDockIconSize")
+        state = SessionState()
+        session_turn("set the bar scale to 0.8", state)
+        self.assertEqual(session_turn("same for the dock", state).resolved_text,
+                         "dock to 0.8")
+
+    def test_coordination_never_hijacks_a_full_request_or_an_answer(self):
+        state = SessionState()
+        session_turn("make the bar thinner", state)
+        # a full request is not a bare noun phrase
+        self.assertEqual(session_turn("and turn off blur", state).resolved_text,
+                         "and turn off blur")
+        # with no earlier action there is nothing to reuse
+        self.assertEqual(session_turn("the dock too", SessionState()).resolved_text,
+                         "the dock too")
+        # an open question: "same for X" is a new request, not an answer
+        state = SessionState()
+        session_turn("hide the clock", state)
+        self.assertTrue(state.pending_candidates)
+        self.assertNotEqual(session_turn("same for the dashboard", state).mode, "answer")
+
+    def test_legacy_session_dict_without_pending_text_still_loads(self):
+        legacy = {"turns": [], "last_surfaces": [], "pending_question": None,
+                  "pending_candidates": [], "pending_plan": None}
+        restored = SessionState.from_dict(legacy)
+        self.assertEqual(restored.pending_resolved_text, "")
+
 
 class MemoryTests(unittest.TestCase):
     def _episodes(self):

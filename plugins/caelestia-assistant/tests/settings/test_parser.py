@@ -225,13 +225,14 @@ class AmbiguityTests(unittest.TestCase):
         self.assertEqual(result["verdict"], "AMBIGUOUS")
         self.assertEqual(result["ops"], [])
         # §3.3 step 8: every numeric size tool in registry order —
-        # appended the two int counts (setNotifsMaxPopups, setNotifsMaxNotifs).
+        # appended the two int counts (setNotifsMaxPopups, setNotifsMaxNotifs)
+        # and the notification timeout (setDefaultExpireTimeout).
         self.assertEqual(
             [cand["tool"] for cand in result["candidates"]],
             [
                 "setBarScale", "setDockIconSize", "setRoundingScale", "setSpacingScale",
                 "setPaddingScale", "setFontScale", "setBorderThickness", "setLauncherMaxShown",
-                "setNotifsMaxPopups", "setNotifsMaxNotifs",
+                "setNotifsMaxPopups", "setNotifsMaxNotifs", "setDefaultExpireTimeout",
             ],
         )
         self.assertIn("which setting did you mean?", result["question"])
