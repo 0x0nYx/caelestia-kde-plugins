@@ -3,7 +3,7 @@
   "name": "Snowfall",
   "description": "A winter scene over the desktop with snow, frost and lights. Optionally follow local weather or play with the scene.",
   "icon": "icon.svg",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "type": "quickshell",
   "category": "appearance",
   "author": {
