@@ -1,7 +1,7 @@
 {
   "format": "caelestia-plugin-index",
   "version": 1,
-  "generated": "2026-12-15T04:02:47Z",
+  "generated": "2026-12-15T20:02:00Z",
   "maintainers": [
     "0xsolanaceae",
     "ladybug-me"
@@ -486,7 +486,7 @@
         }
       ],
       "official": true,
-      "updated": "2026-12-14T23:01:35-05:00"
+      "updated": "2026-12-15T15:00:25-05:00"
     },
     {
       "id": "wallpaper-depth",
