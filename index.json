@@ -1,7 +1,7 @@
 {
   "format": "caelestia-plugin-index",
   "version": 1,
-  "generated": "2026-12-14T21:29:12Z",
+  "generated": "2026-12-15T01:15:02Z",
   "maintainers": [
     "0xsolanaceae",
     "ladybug-me"
@@ -322,7 +322,7 @@
       "name": "Snowfall",
       "description": "A winter scene over the desktop with snow, frost and lights. Optionally follow local weather or play with the scene.",
       "icon": "icon.svg",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "type": "quickshell",
       "category": "appearance",
       "author": {
@@ -405,8 +405,7 @@
           "default": "White",
           "options": [
             "White",
-            "Icy blue",
-            "Pale gold"
+            "Icy blue"
           ],
           "description": "Colour the flakes are drawn in.",
           "group": "Snow",

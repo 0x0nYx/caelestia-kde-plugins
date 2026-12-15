@@ -3,7 +3,7 @@
   "name": "Snowfall",
   "description": "A winter scene over the desktop with snow, frost and lights. Optionally follow local weather or play with the scene.",
   "icon": "icon.svg",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "quickshell",
   "category": "appearance",
   "author": {
@@ -86,8 +86,7 @@
       "default": "White",
       "options": [
         "White",
-        "Icy blue",
-        "Pale gold"
+        "Icy blue"
       ],
       "description": "Colour the flakes are drawn in.",
       "group": "Snow",

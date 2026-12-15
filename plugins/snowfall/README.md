@@ -11,7 +11,7 @@ lives on the desktop, over the wallpaper and under your widgets:
 | Snowflakes per screen | Approximate number of flakes emitted per screen. Wind can carry some offscreen. | `120` |
 | Fall speed | 1 is a slow float, 10 is a squall. | `4` |
 | Wind | Sideways drift. At `0` flakes sway gently without a sustained gust; at `10` they drift further. | `3` |
-| Snow colour | White, Icy blue or Pale gold. | White |
+| Snow colour | White or Icy blue. | White |
 | Snow banks along the bottom | The settling banks. | on |
 | Frosted screen edges | The frost vignette. | on |
 | String of lights along the top | The garland. | on |

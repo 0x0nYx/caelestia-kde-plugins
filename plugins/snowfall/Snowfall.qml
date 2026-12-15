@@ -50,7 +50,7 @@ Item {
     visible: cfg.enabled
 
 
-    readonly property string flakeHex: cfg.tint === "Icy blue" ? "#cde9ff" : cfg.tint === "Pale gold" ? "#ffe8b5" : root.lightTheme ? "#e9f2fc" : "#ffffff"
+    readonly property string flakeHex: cfg.tint === "Icy blue" ? "#cde9ff" : root.lightTheme ? "#e9f2fc" : "#ffffff"
     readonly property string bankColour: root.lightTheme ? "#f7fbff" : root.flakeHex
     readonly property color frostColour: root.lightTheme ? Qt.rgba(0.78, 0.88, 1, 0.55) : Qt.rgba(0.86, 0.94, 1, 0.2)
     readonly property string cordColour: root.lightTheme ? "#5b6472" : "#dfe6f2"
