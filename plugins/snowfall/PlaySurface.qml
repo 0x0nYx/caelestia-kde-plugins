@@ -20,28 +20,14 @@ MouseArea {
     property real previousX: 0
     property real previousY: 0
     property real keyboardX: width / 2
-    property bool showHint: false
     activeFocusOnTab: enabled && sceneInteraction && drifts.visible
 
     Accessible.role: Accessible.Pane
     Accessible.name: qsTr("Snowbank. Use left and right arrows to move, space to dig.")
 
-    Component.onCompleted: {
-        if (root.enabled && root.sceneInteraction) {
-            root.showHint = true;
-            hintTimer.restart();
-        }
-    }
-
     onEnabledChanged: {
-        if (!enabled) {
+        if (!enabled)
             root.snow.pointerActive = false;
-            root.showHint = false;
-            hintTimer.stop();
-        } else if (root.sceneInteraction) {
-            root.showHint = true;
-            hintTimer.restart();
-        }
     }
 
     Keys.onPressed: event => {
@@ -53,37 +39,6 @@ MouseArea {
         } else if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             root.drifts.digAt(root.keyboardX);
             event.accepted = true;
-        } else if (event.key === Qt.Key_Escape && root.showHint) {
-            root.showHint = false;
-            hintTimer.stop();
-            event.accepted = true;
-        }
-    }
-
-    Timer {
-        id: hintTimer
-        interval: 9000
-        onTriggered: root.showHint = false
-    }
-
-    Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(0, root.drifts.height - root.bankDepth * root.drifts.growth - height - 12)
-        width: Math.min(root.width - 16, hintText.implicitWidth + 24)
-        height: hintText.implicitHeight + 16
-        visible: root.showHint && root.drifts.visible && width > 0
-        radius: 8
-        color: "#e8202735"
-        z: 1
-
-        Text {
-            id: hintText
-            anchors.centerIn: parent
-            width: parent.width - 24
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            color: "white"
-            text: qsTr("Drag to dig. Tab to focus, arrows to move, Space to dig.")
         }
     }
 
