@@ -108,7 +108,8 @@ def telemetry_tree(directory: PathLike,
                    battery_status: Optional[Dict[str, str]] = None,
                    ) -> Dict[str, Any]:
     """A fake /proc + /sys snapshot tree: exactly the file shapes the
-    read-only probes in diagnostics/telemetry.py parse. Default
+    read-only probes in diagnostics/telemetry.py parse. Battery status
+    defaults to Discharging and can be overridden per battery. Default
     values describe a calm, on-battery, mildly-warm laptop. Returns
     {"proc": <dir>, "sys": <dir>, "loadavg": path, "meminfo": path,
     "battery_globs": ["<dir>/BAT*/capacity", ...], "thermal_globs":
